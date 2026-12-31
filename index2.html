@@ -1,0 +1,4563 @@
+<!doctype html>
+<html lang="nl-BE">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<title>Verlofkalender · Persoonlijke simulatie</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f6f8;
+  --paper: #fff;
+  --ink: #172e3e;
+  --muted: #516779;
+  --line: #d6dfe5;
+  --soft: #f1f5f7;
+  --action: #09695e;
+  --hover: #07544f;
+  --tint: #e1f3ed;
+  --focus: #1470bd;
+  --warn: #88411a;
+  --sand: #fff3dd;
+  --err: #a12832;
+  --rose: #fff0ee;
+  --weekend: #e3f2fd;
+  --weekInk: #48627a;
+  --holiday: #ffcdd2;
+  --holidayInk: #872238;
+  --reg: #ffe082;
+  --paid: #ffcb54;
+  --carry: #c59425;
+  --shadow: 0 2px 3px #142b3b06;
+  --r: 15px;
+  --day: clamp(30px, 3.8vh, 40px);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #12161e;
+  --paper: #1a202b;
+  --ink: #f0f5fc;
+  --muted: #afc2d0;
+  --line: #384958;
+  --soft: #223343;
+  --action: #88deca;
+  --hover: #aaf3e3;
+  --tint: #153e3d;
+  --focus: #80cdff;
+  --warn: #ffdc9b;
+  --sand: #46341d;
+  --err: #ffabb4;
+  --rose: #4d2633;
+  --weekend: #263238;
+  --weekInk: #b1cce3;
+  --holiday: #512525;
+  --holidayInk: #ffced1;
+  --reg: #4e3d18;
+  --shadow: none;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.45 system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+[hidden] {
+  display: none !important;
+}
+a {
+  color: var(--action);
+  text-underline-offset: 3px;
+}
+svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  margin: 0;
+}
+button,
+select,
+input {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 37px;
+  padding: 7px 11px;
+}
+button,
+select,
+summary,
+input[type='checkbox'],
+input[type='radio'] {
+  cursor: pointer;
+}
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+button:hover,
+select:hover {
+  border-color: var(--action);
+  background: var(--tint);
+}
+button:disabled,
+select:disabled,
+input:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary {
+  color: white;
+  background: var(--action);
+  border-color: var(--action);
+}
+.primary:hover {
+  background: var(--hover);
+  color: white;
+}
+[data-theme='dark'] .primary {
+  color: #102d27;
+}
+.plain {
+  background: transparent;
+  border-color: transparent;
+  color: var(--muted);
+}
+.danger {
+  color: var(--err);
+}
+.danger:hover {
+  border-color: var(--err);
+  background: var(--rose);
+}
+.icon {
+  width: 37px;
+  min-width: 37px;
+  padding: 0;
+}
+.sm {
+  font-size: 12px;
+  padding: 5px 9px;
+  min-height: 31px;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 23px;
+  letter-spacing: -0.8px;
+  line-height: 1.15;
+}
+h2 {
+  font-size: 17px;
+  line-height: 1.35;
+  letter-spacing: -0.35px;
+}
+h3 {
+  font-size: 14px;
+  letter-spacing: -0.12px;
+}
+.sub,
+small,
+.help {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.help {
+  margin: 5px 0;
+}
+.app {
+  width: min(1376px, 100%);
+  margin: auto;
+  padding: 21px clamp(12px, 3vw, 40px) 28px;
+}
+.row,
+.split,
+.brand,
+.controls,
+.tag,
+.toolgroup,
+.stackline,
+.legend {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.split {
+  justify-content: space-between;
+}
+.brand {
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: #fff;
+  background: #09695e;
+  flex: none;
+}
+.mark svg {
+  width: 24px;
+  height: 24px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  background: currentColor;
+  border-radius: 50%;
+}
+.status {
+  color: var(--muted);
+  font-size: 12px;
+}
+.status .dot {
+  color: var(--action);
+}
+.tag {
+  display: inline-flex;
+  color: var(--action);
+  background: var(--tint);
+  font-size: 12px;
+  font-weight: 650;
+  padding: 4px 9px;
+  border-radius: 6px;
+  gap: 6px;
+}
+.bar {
+  margin: 19px 0 14px;
+  gap: 14px;
+}
+.controls {
+  gap: 8px;
+}
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+select {
+  font-size: 13px;
+  padding-right: 6px;
+  font-weight: 550;
+  min-width: 0;
+  color: var(--ink);
+}
+#scenario {
+  max-width: 190px;
+}
+.block {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  padding: 18px 20px;
+  min-width: 0;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 16px 0;
+  margin-bottom: 15px;
+}
+.stat {
+  padding: 0 22px;
+  min-width: 0;
+}
+.stat + .stat {
+  border-left: 1px solid var(--line);
+}
+.value {
+  font-size: 25px;
+  font-weight: 690;
+  letter-spacing: -0.8px;
+  margin: 2px 0 0;
+  line-height: 1.35;
+}
+.value span {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.stat:first-child .value {
+  color: var(--action);
+}
+.stat .key {
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.stat .key svg {
+  height: 15px;
+  width: 15px;
+  margin-right: 5px;
+  vertical-align: -3px;
+}
+.msg {
+  display: block;
+  color: var(--warn);
+  background: var(--sand);
+  padding: 10px 13px;
+  border-radius: 9px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.msg.info {
+  background: var(--tint);
+  color: var(--action);
+}
+.msg.error,
+.error {
+  background: var(--rose);
+  color: var(--err);
+}
+.msg:empty,
+#live:empty,
+#notices:empty,
+#storage:empty {
+  display: none;
+}
+#storage,
+#notices {
+  margin-bottom: 13px;
+}
+#notices .msg + .msg {
+  margin-top: 7px;
+}
+.msg button {
+  margin: 3px 4px;
+  color: var(--ink);
+}
+#yearCard {
+  padding: 15px 19px 14px;
+}
+.yearTitle {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.yearTitle h2 {
+  font-size: 19px;
+}
+.yearTitle .help {
+  margin: 0;
+}
+.segments {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  padding: 3px;
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+.segments button {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  min-height: 29px;
+  font-size: 12px;
+  padding: 5px 10px;
+}
+.segments [aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--action);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+.segments button:hover {
+  color: var(--action);
+}
+.scroll {
+  overflow: auto;
+  max-width: 100%;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.yearWrap {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  isolation: isolate;
+}
+table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 13px;
+  text-align: left;
+}
+th {
+  font-weight: 600;
+}
+.year {
+  min-width: 1017px;
+  table-layout: fixed;
+  font-size: 12px;
+}
+.year th:first-child {
+  width: 100px;
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  text-align: left;
+  padding-left: 13px;
+  text-transform: capitalize;
+}
+.year th {
+  background: var(--soft);
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+  height: 30px;
+}
+.year tbody th {
+  color: var(--ink);
+  font-size: 12.5px;
+  letter-spacing: -0.1px;
+}
+.year td,
+.year th {
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+}
+.year tr > :last-child {
+  border-right: none;
+}
+.year tbody tr:last-child > * {
+  border-bottom: none;
+}
+.year td {
+  background: var(--soft);
+  height: var(--day);
+}
+.day {
+  color: var(--ink);
+  display: flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: var(--day);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  font-size: 12px;
+  font-weight: 520;
+  background: var(--paper);
+  scroll-margin-left: 110px;
+}
+.day.off,
+.miniDay.off {
+  color: var(--weekInk);
+  background: var(--weekend);
+}
+.day.hol,
+.miniDay.hol {
+  background: var(--holiday);
+  color: var(--holidayInk);
+  font-weight: 730;
+}
+.day.reg {
+  background: var(--reg);
+  color: var(--ink);
+}
+.day.abs,
+.miniDay.chosen {
+  color: #132839;
+  background: var(--paint);
+  font-weight: 750;
+}
+.day.partial {
+  background: linear-gradient(to top, var(--paint) 19%, var(--paper) 19%);
+  color: var(--ink);
+}
+.day.partial.pm {
+  background: linear-gradient(to bottom, var(--paint) 19%, var(--paper) 19%);
+}
+.day:hover,
+.day:focus-visible,
+.day.pinned {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+  z-index: 2;
+}
+.day:hover,
+.day:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+.day.today span {
+  border-bottom: 2px solid var(--action);
+}
+.day .flag {
+  position: absolute;
+  font-size: 10px;
+  line-height: 1;
+  right: 2px;
+  top: 2px;
+  font-style: normal;
+}
+.day .partMark {
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  right: 4px;
+  background: linear-gradient(to right, var(--c1), var(--c1) 49%, var(--c2) 49%);
+  height: 3px;
+  border-radius: 3px;
+}
+.day.abs:not(.partial) .partMark {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 19%;
+  border-radius: 0;
+  background: var(--c2);
+}
+.day.partial.pm .flag {
+  top: auto;
+  bottom: 2px;
+}
+.day.cont {
+  box-shadow: inset 0 -3px var(--trace);
+}
+.legend {
+  margin-top: 12px;
+  gap: 7px 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.legend span,
+.labelLine {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.swatch {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  display: inline-block;
+  border: 1px solid #102f4229;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+.swatch.half {
+  border-color: var(--line);
+  background: linear-gradient(to top, var(--paid) 35%, transparent 35%);
+}
+#hint {
+  margin-top: 11px;
+  min-height: 33px;
+  padding: 7px 10px;
+  background: var(--soft);
+  border-radius: 7px;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+#below {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 15px;
+  margin: 16px 0;
+}
+.data {
+  margin-top: 11px;
+  font-size: 12.6px;
+}
+.data th,
+.data td {
+  padding: 9px 5px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+}
+.data th:first-child,
+.data td:first-child {
+  text-align: left;
+  padding-left: 0;
+}
+.data tr:last-child td {
+  border-bottom: none;
+}
+.data thead th {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+.data tfoot td,
+.data .total {
+  background: var(--soft);
+  font-weight: 700;
+}
+.data .num {
+  white-space: nowrap;
+}
+.data .sub {
+  display: block;
+  font-size: 11.5px;
+}
+.data td:first-child {
+  overflow-wrap: anywhere;
+}
+.counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 14px 0;
+  gap: 10px;
+}
+.counts div {
+  background: var(--soft);
+  border-radius: 9px;
+  padding: 10px;
+}
+.counts strong {
+  font-size: 18px;
+  display: block;
+}
+.counts span {
+  font-size: 12px;
+  color: var(--muted);
+}
+#below small {
+  display: block;
+}
+.activity {
+  padding: 11px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.activity:last-child {
+  border: none;
+}
+.activity .split {
+  flex-wrap: nowrap;
+}
+.activity .row {
+  gap: 5px;
+  flex-shrink: 0;
+}
+footer {
+  padding: 12px 1px;
+  color: var(--muted);
+  font-size: 12px;
+}
+footer p {
+  max-width: 880px;
+}
+details {
+  border-top: 1px solid var(--line);
+  margin-top: 13px;
+  padding-top: 12px;
+}
+summary {
+  font-weight: 630;
+}
+details[open] summary {
+  margin-bottom: 12px;
+}
+hr {
+  margin: 15px 0;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+dialog {
+  background: var(--paper);
+  border: none;
+  color: var(--ink);
+  padding: 0;
+  border-radius: 17px;
+  box-shadow: 0 20px 70px #001c3040;
+  width: min(670px, 96vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  overflow: hidden;
+}
+dialog.wide {
+  width: min(830px, 96vw);
+}
+dialog.small {
+  width: min(528px, 96vw);
+}
+dialog::backdrop {
+  background: #0d243667;
+  backdrop-filter: blur(2px);
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+#form {
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+  min-height: 0;
+}
+#head,
+#foot {
+  padding: 14px 20px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--line);
+}
+#head h2 {
+  font-size: 19px;
+  overflow-wrap: anywhere;
+  max-width: 83%;
+}
+#foot {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  justify-content: flex-end;
+  gap: 8px;
+}
+#content {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 21px;
+}
+#problem {
+  margin: 6px 18px;
+  font-size: 12.5px;
+  overflow: auto;
+  max-height: 18dvh;
+}
+#content .msg {
+  margin: 10px 0;
+}
+#content h3 {
+  margin: 13px 0 7px;
+}
+#content h3:first-child {
+  margin-top: 0;
+}
+#content .help + .fields {
+  margin-top: 12px;
+}
+#content p {
+  overflow-wrap: anywhere;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+  gap: 12px 14px;
+  margin: 8px 0 13px;
+}
+.full {
+  grid-column: 1 / -1;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 570;
+  min-width: 0;
+}
+.field input,
+.field select {
+  font-size: 14px;
+  font-weight: 450;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+}
+.field small {
+  font-size: 11.6px;
+}
+[aria-invalid='true'] {
+  border-color: var(--err);
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 7px 0;
+  font-size: 13px;
+}
+input[type='checkbox'] {
+  min-height: unset;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--action);
+  flex-shrink: 0;
+}
+.tile {
+  padding: 13px;
+  border-radius: 10px;
+  background: var(--soft);
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.tile .tile {
+  background: var(--paper);
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+}
+.week input,
+.week select {
+  padding: 6px 4px;
+  font-size: 13px;
+}
+.week .field {
+  text-align: center;
+}
+.rank {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 5px 0;
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 7px 0;
+  text-align: center;
+}
+.miniDay {
+  position: relative;
+  padding: 3px 1px;
+  min-height: 32px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.miniDay.chosen {
+  background: var(--action);
+  color: var(--paper);
+  font-weight: 650;
+}
+.miniDay.taken::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 42%;
+  height: 3px;
+  width: 16%;
+  background: currentColor;
+  border-radius: 5px;
+}
+.list {
+  display: grid;
+  gap: 7px;
+}
+.list button {
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#live {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  width: max-content;
+  max-width: 94vw;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 11px 16px;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px #0001;
+}
+#live button {
+  color: var(--paper);
+  background: transparent;
+  border-color: currentColor;
+  margin-left: 10px;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#months {
+  display: none;
+}
+#picker .pickerNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+#picker .pickerNav select {
+  max-width: 45%;
+  padding: 5px 3px;
+  min-height: 33px;
+}
+#picker .pickerNav button {
+  flex: none;
+  padding: 5px;
+}
+#altManage {
+  border: 0;
+  margin: 0 0 14px;
+  padding: 0;
+}
+#altManage summary {
+  color: var(--action);
+  font-size: 13px;
+}
+#content .row button {
+  max-width: 100%;
+}
+.data th {
+  overflow-wrap: anywhere;
+}
+dialog.wide .data th {
+  min-width: 110px;
+}
+dialog.wide .data th:first-child {
+  min-width: 140px;
+}
+#modal.wide .data :is(th, td):first-child {
+  position: sticky;
+  left: 0;
+  background: var(--paper);
+  padding-right: 7px;
+  box-shadow: 1px 0 var(--line);
+  max-width: 150px;
+}
+#modal.wide .data th:first-child {
+  z-index: 1;
+}
+#yearCard .day.abs:not(.partial):focus-visible {
+  outline-color: #152f4c;
+}
+.day:hover span,
+.day:focus-visible span {
+  font-weight: 750;
+}
+#calendar .day.reg:focus-visible,
+#calendar .day.hol:focus-visible {
+  outline-color: currentColor;
+}
+@media (max-width: 530px) {
+  .field input,
+  .field select {
+    font-size: 16px;
+  }
+  .week .field select {
+    font-size: 14px;
+  }
+  .field input[type='date'] {
+    padding: 6px 5px;
+  }
+  #head h2 {
+    font-size: 17px;
+  }
+  #foot:has(button:nth-child(3)) button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+}
+@media (max-height: 430px) {
+  dialog,
+  #form {
+    max-height: 98dvh;
+  }
+  #head,
+  #foot {
+    padding: 4px 11px;
+  }
+  #content {
+    padding: 8px 13px;
+  }
+  #head h2 {
+    font-size: 16px;
+  }
+}
+@media (max-width: 1110px) {
+  #months {
+    display: block;
+  }
+  .stat {
+    padding: 0 15px;
+  }
+  .bar {
+    gap: 10px;
+  }
+  .app {
+    padding: 16px;
+  }
+  .controls label {
+    flex-direction: column;
+    align-items: start;
+    gap: 4px;
+  }
+  .controls {
+    align-items: flex-end;
+  }
+}
+@media (max-width: 840px) {
+  #below {
+    grid-template-columns: 1fr;
+  }
+  .bar .controls {
+    width: 100%;
+  }
+  .controls label {
+    flex: 1 1 98px;
+  }
+  .controls label select {
+    width: 100%;
+  }
+  .brand h1 {
+    font-size: 21px;
+  }
+  #scenario {
+    max-width: 100%;
+  }
+  .app {
+    padding: 13px 11px;
+  }
+  .block,
+  #yearCard {
+    padding: 13px;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 0;
+    padding: 13px 0;
+  }
+  .stat:nth-child(3) {
+    border: 0;
+  }
+  .value {
+    font-size: 21px;
+  }
+  .stat {
+    padding: 0 12px;
+  }
+  .stat .key {
+    font-size: 12px;
+  }
+  .stat .key svg {
+    display: none;
+  }
+  .year th:first-child {
+    width: 86px;
+    padding-left: 8px;
+  }
+  .year {
+    min-width: 1078px;
+  }
+  .day {
+    min-height: 35px;
+  }
+  .bar > .row {
+    width: 100%;
+    gap: 7px;
+  }
+  .bar > .row button {
+    flex: auto;
+  }
+  .week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .segments button {
+    padding: 6px 9px;
+  }
+}
+@media (max-width: 530px) {
+  #head,
+  #foot {
+    padding: 10px 13px;
+  }
+  #content {
+    padding: 12px 14px;
+  }
+  .fields {
+    --cols: 2 !important;
+    gap: 9px;
+  }
+  .counts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .status {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .top {
+    gap: 6px;
+  }
+  .top .actions {
+    gap: 2px;
+  }
+  .hidePhone {
+    display: none;
+  }
+  .brand {
+    gap: 8px;
+  }
+  .brand .mark {
+    width: 35px;
+    height: 35px;
+  }
+  .brand h1 {
+    font-size: 19px;
+  }
+  button {
+    font-size: 12px;
+    padding: 7px 9px;
+  }
+  .toolgroup {
+    width: 100%;
+    gap: 5px;
+  }
+  .segments {
+    flex: 1;
+    gap: 1px;
+  }
+  .segments button {
+    flex: auto;
+    padding: 6px 4px;
+    font-size: 11.5px;
+  }
+  .bar .controls {
+    gap: 5px;
+  }
+  .controls label {
+    flex-basis: 75px;
+  }
+  .controls label:first-child {
+    flex-basis: 126px;
+  }
+  .controls label:nth-child(2) {
+    flex: 0 0 78px;
+  }
+  .controls label:nth-child(3) {
+    flex-basis: 126px;
+  }
+  select {
+    font-size: 12px;
+  }
+  .data {
+    font-size: 12px;
+  }
+  .data td,
+  .data th {
+    padding: 8px 4px;
+  }
+  .stat .sub {
+    font-size: 11.5px;
+  }
+  .stat .key {
+    font-size: 11.5px;
+  }
+  #foot button {
+    min-height: 39px;
+  }
+  .icon {
+    min-width: 35px;
+    width: 35px;
+  }
+  .tag {
+    font-size: 11px;
+  }
+  .legend {
+    gap: 6px 11px;
+  }
+}
+@media (max-width: 390px) {
+  .fields {
+    --cols: 1 !important;
+  }
+  .top .brand .sub {
+    font-size: 10px;
+  }
+  .value {
+    font-size: 19px;
+  }
+  .top .icon {
+    min-width: 30px;
+    width: 30px;
+  }
+  .top .mark {
+    display: none;
+  }
+  .stat {
+    padding: 0 9px;
+  }
+}
+@media (forced-colors: active) {
+  .day.abs,
+  .miniDay.chosen {
+    border: 2px solid Highlight;
+  }
+  .day.off,
+  .day.hol {
+    text-decoration: line-through;
+  }
+}
+@media print {
+  body {
+    background: white;
+  }
+  .app {
+    padding: 0;
+  }
+  .bar > .row,
+  .actions,
+  .toolgroup,
+  #live,
+  button:not(.day),
+  #storage {
+    display: none !important;
+  }
+  .year {
+    min-width: 0;
+  }
+  .day {
+    font-size: 9px;
+    min-height: 24px;
+  }
+  .year th:first-child {
+    width: 78px;
+  }
+  .block {
+    break-inside: avoid;
+  }
+  .scroll {
+    overflow: visible;
+  }
+  .yearWrap {
+    print-color-adjust: exact;
+  }
+  #below {
+    display: block;
+  }
+  #below > section {
+    margin-top: 15px;
+  }
+}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="split top">
+ <div class="brand"><div class="mark" id="mark"></div><div><h1>Verlofkalender</h1><p class="sub">Persoonlijke simulatie</p></div></div>
+ <div class="actions row"><span id="saveState" class="status hidePhone"></span><button class="plain icon" data-a="undo" aria-label="Ongedaan maken" title="Laatste wijziging ongedaan maken" id="undo"></button><button class="plain icon" data-a="theme" id="theme"></button><button data-a="files" id="files" title="Exporteren, back-up en instellingen"></button></div>
+</header>
+<div class="split bar">
+ <div class="controls">
+  <label>Paritair comité<select id="pc"><option value="PC200">Holding · PC 200</option><option value="PC306">Verzekeren · PC 306</option></select></label>
+  <label>Jaar<select id="year"></select></label>
+  <label>Scenario<select id="scenario"></select></label>
+  <button data-a="scenarios" id="manage" aria-label="Beheer scenario’s" title="Scenario’s beheren"></button>
+  <button data-a="compare" id="compare"></button>
+ </div>
+ <div class="row"><button id="settings" data-a="settings"></button><button id="alternatives" data-a="alt"></button></div>
+</div>
+<div id="storage" role="alert"></div>
+<div class="stats block" id="stats" role="region" aria-label="Kerncijfers" aria-live="polite"></div>
+<div id="notices"></div>
+<section class="block" id="yearCard" aria-labelledby="yearTitle">
+ <div class="split yearTitle">
+  <div class="row"><h2 id="yearTitle"></h2><select id="months" aria-label="Spring naar dag"></select></div>
+  <div class="toolgroup"><div class="segments" id="modes" role="group" aria-label="Actie bij selectie"></div><button data-a="period" id="period" class="sm"></button></div>
+ </div>
+ <div class="yearWrap scroll" id="wrap"><table class="year" id="calendar" aria-label="Verlofkalender" aria-describedby="hint"></table></div>
+ <div id="legend" class="legend"></div>
+ <div id="hint"></div>
+</section>
+<div id="below"></div>
+<footer class="split"><p>Deze applicatie dient uitsluitend om je verlofplanning te simuleren. Alternatieve verlofregelingen en overgedragen verlofdagen kunnen onderworpen zijn aan wettelijke voorwaarden, sectorale afspraken of werkgeversakkoord. De simulatie vormt geen officiële verlofaanvraag of goedkeuring.</p><button class="plain sm" data-a="about">Uitleg &amp; bronnen</button></footer>
+</main>
+<dialog id="modal" aria-labelledby="title">
+<form id="form" novalidate>
+ <div id="head" class="split"><h2 id="title"></h2><button class="icon plain" type="button" data-a="close" id="close" aria-label="Sluiten"></button></div>
+ <div id="content"></div>
+ <div class="msg error" id="problem" role="alert" tabindex="-1"></div>
+ <div id="foot" class="row"></div>
+</form>
+</dialog>
+<input type="file" id="import" accept=".json,application/json" hidden>
+<div id="live" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+
+// Datums zijn kalenderdatums zonder tijdzone. Alle duren zijn gehele minuten.
+const $ = (id) => document.getElementById(id);
+const esc = (v) =>
+  String(v ?? '').replace(
+    /[<>"'&]/g,
+    (c) => ({ '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;', '&': '&amp;' })[c],
+  );
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const uid = () =>
+  crypto.randomUUID?.() || 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
+const pad = (n) => String(n).padStart(2, '0');
+const iso = (y, m, d) => y + '-' + pad(m) + '-' + pad(d);
+const dt = (s) => new Date(s + 'T12:00:00Z');
+const isoD = (d) => d.toISOString().slice(0, 10);
+const today = () => {
+  let d = new Date();
+  return iso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+};
+const yr = (d) => Number(d.slice(0, 4)),
+  CY = yr(today());
+const valid = (d) =>
+  typeof d === 'string' &&
+  /^(19|20|21)\d\d-\d\d-\d\d$/.test(d) &&
+  Number.isFinite(+dt(d)) &&
+  isoD(dt(d)) === d;
+const plus = (s, n) => isoD(new Date(+dt(s) + n * 86400000));
+const span = (a, b) => Math.round((dt(b) - dt(a)) / 86400000) + 1;
+const wd = (d) => (dt(d).getUTCDay() + 6) % 7;
+const months =
+  'januari februari maart april mei juni juli augustus september oktober november december'.split(' ');
+const days = 'maandag dinsdag woensdag donderdag vrijdag zaterdag zondag'.split(' ');
+const pretty = (d) => (valid(d) ? d.split('-').reverse().join('/') : '—');
+const short = (d) =>
+  valid(d) ? Number(d.slice(-2)) + ' ' + months[Number(d.slice(5, 7)) - 1].slice(0, 3) : '—';
+const long = (d) => days[wd(d)] + ' ' + Number(d.slice(-2)) + ' ' + months[+d.slice(5, 7) - 1] + ' ' + yr(d);
+const lastDay = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
+function shiftMonth(d, n) {
+  let t = new Date(Date.UTC(yr(d), +d.slice(5, 7) - 1 + n, 1)),
+    y = t.getUTCFullYear(),
+    m = t.getUTCMonth() + 1;
+  return iso(y, m, Math.min(+d.slice(8), lastDay(y, m)));
+}
+function through(d, n) {
+  let a = shiftMonth(d, n);
+  return a.slice(-2) === d.slice(-2) ? plus(a, -1) : a;
+}
+function monthCount(a, b) {
+  let n = 12 * (yr(b) - yr(a)) + (+b.slice(5, 7) - +a.slice(5, 7));
+  return [n, n + 1].find((i) => i > 0 && through(a, i) === b) || 0;
+}
+function* dates(a, b) {
+  for (let d = a; d <= b; d = plus(d, 1)) yield d;
+}
+const first = (y) => iso(y, 1, 1),
+  last = (y) => iso(y, 12, 31);
+const maxd = (a, b) => (a > b ? a : b),
+  mind = (a, b) => (a < b ? a : b);
+function parseTime(value, blank = true) {
+  let s = String(value ?? '').trim();
+  if (!s && blank) return 0;
+  let m = s.match(/^(\d{1,5})(?:[:,]([0-5]\d))?$/);
+  return m ? Number(m[1]) * 60 + Number(m[2] || 0) : NaN;
+}
+const time = (n) => (n < 0 ? '−' : '') + Math.floor(Math.abs(n) / 60) + ':' + pad(Math.abs(n) % 60);
+const num = (n) => (Math.round(n * 100) / 100).toLocaleString('nl-BE', { maximumFractionDigits: 2 });
+const inYear = (d, y) => valid(d) && yr(d) === y;
+const schoolOf = (d) => yr(d) - (+d.slice(5, 7) < 9 ? 1 : 0);
+const schoolName = (y) => y + '–' + (+y + 1);
+const dec = (v) => Number(String(v).trim().replace(',', '.'));
+const PC = { PC200: 456, PC306: 432 };
+const REG = {
+  none: 'Niet van toepassing',
+  nl: '11 juli · Vlaamse Gemeenschap',
+  fr: '27 september · Franse Gemeenschap',
+  fixed: 'Andere vaste datum',
+  credit: 'Vrij te plannen uren',
+};
+const BASIC = {
+  stat: 'Wettelijke vakantie',
+  rep: 'Vervangende feestdagen',
+  reg: 'Gemeenschapsdag',
+  sen: 'Anciënniteitsverlof',
+  q1: 'ADV Q1',
+  q2: 'ADV Q2',
+  q3: 'ADV Q3',
+  q4: 'ADV Q4',
+};
+const PRIOR = {
+  carry: 'Overdracht · vroegste vervaldatum eerst',
+  adv: 'ADV · Q1 t/m Q4',
+  reg: BASIC.reg,
+  sen: BASIC.sen,
+  rep: BASIC.rep,
+  stat: BASIC.stat,
+};
+const CARRY = {
+  extra: 'Extralegaal verlof',
+  law: 'Wettelijke uitzondering',
+  adv: 'ADV',
+  other: 'Ander verlof',
+};
+const PART = { full: 'Hele dag', am: 'Voormiddag', pm: 'Namiddag' };
+const FORMS = {
+  full: 'Volledige onderbreking',
+  half: 'Halftijds',
+  fifth: '1/5 onderbreking',
+  tenth: '1/10 onderbreking',
+};
+const ABS = {
+  parent: ['Ouderschapsverlof', '#c2a8ff'],
+  unpaid: ['Onbetaald verlof', '#ffad73'],
+  credit: ['Tijdskrediet', '#91c4ff'],
+  study: ['Vlaams opleidingsverlof', '#83dca5'],
+  short: ['Klein verlet', '#f7a8c9'],
+  birth: ['Geboorteverlof', '#64d8d1'],
+  maternal: ['Moederschapsverlof', '#a5d7ed'],
+  adopt: ['Adoptieverlof', '#80e4ee'],
+  foster: ['Pleegouderverlof', '#a1e2ca'],
+  fosterCare: ['Pleegzorgverlof', '#a8e8ec'],
+  care: ['Mantelzorgverlof', '#7bd0c2'],
+  medical: ['Medische bijstand', '#98dded'],
+  palliative: ['Palliatief verlof', '#abd8ff'],
+};
+const interruption = (t) => ['parent', 'credit', 'care', 'medical', 'palliative'].includes(t);
+const discrete = (t) => ['unpaid', 'study', 'short', 'birth', 'fosterCare'].includes(t);
+const kind = (t) => ABS[t]?.[0] || 'Verlof';
+const spanText = (e) => (e.start === e.end ? pretty(e.start) : pretty(e.start) + ' – ' + pretty(e.end));
+const basePlan = (pc, y) => ({
+  standard: PC[pc],
+  week: [...Array(5).fill(PC[pc]), 0, 0],
+  initial: Object.fromEntries(Object.keys(BASIC).map((k) => [k, 0])),
+  carry: [],
+  order: Object.keys(PRIOR),
+  quarter: false,
+  split: true,
+  region: pc === 'PC306' ? 'nl' : 'none',
+  regionalDay: '',
+  replace: {},
+  paid: [],
+  ready: false,
+});
+function makeScenario(name = 'Mijn planning') {
+  return { id: uid(), name, years: {}, events: [], schools: {}, notes: [] };
+}
+function group() {
+  let s = makeScenario();
+  return { version: 3, scenarios: [s], active: s.id };
+}
+function annual(s, y, p = pc) {
+  return s.years[y] || basePlan(p, y);
+}
+function editable(s, y) {
+  return (s.years[y] ??= basePlan(pc, y));
+}
+function easter(y) {
+  const a = y % 19,
+    b = Math.floor(y / 100),
+    c = y % 100,
+    d = b >> 2,
+    e = b % 4,
+    f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30,
+    i = c >> 2,
+    k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7,
+    m = Math.floor((a + 11 * h + 22 * l) / 451),
+    v = h + l - 7 * m + 114;
+  return iso(y, Math.floor(v / 31), (v % 31) + 1);
+}
+function holidays(y, p) {
+  const z = easter(y),
+    h = {};
+  for (const [d, n] of [
+    ['01-01', 'Nieuwjaar'],
+    ['05-01', 'Dag van de Arbeid'],
+    ['07-21', 'Nationale feestdag'],
+    ['08-15', 'Onze-Lieve-Vrouw Hemelvaart'],
+    ['11-01', 'Allerheiligen'],
+    ['11-11', 'Wapenstilstand'],
+    ['12-25', 'Kerstmis'],
+  ])
+    h[y + '-' + d] = n;
+  h[plus(z, 1)] = 'Paasmaandag';
+  const asc = plus(z, 39);
+  h[asc] = h[asc] ? h[asc] + ' en Hemelvaart' : 'Hemelvaart';
+  h[plus(z, 50)] = 'Pinkstermaandag';
+  const regional =
+    p.region === 'nl'
+      ? iso(y, 7, 11)
+      : p.region === 'fr'
+        ? iso(y, 9, 27)
+        : p.region === 'fixed'
+          ? p.regionalDay
+          : '';
+  const marked = { ...h };
+  if (regional) marked[regional] = 'Gemeenschapsdag';
+  const fixed = { ...marked },
+    pending = [];
+  for (let [d, n] of Object.entries(marked)) {
+    if (p.week[wd(d)]) continue;
+    const r = p.replace[d];
+    if (inYear(r, y)) fixed[r] = 'Vervanging · ' + n;
+    else if (r !== 'flex') pending.push(d);
+  }
+  return { h, regional, marked, fixed, pending, coincide: asc === iso(y, 5, 1) };
+}
+function sources(p, y) {
+  const all = {},
+    add = (id, name, amount, start = first(y), end = last(y), carry = null) => {
+      all[id] = { id, name, amount, start, end, carry, used: 0 };
+    };
+  for (let [id, name] of Object.entries(BASIC)) {
+    const q = id[0] === 'q' ? +id[1] : 0;
+    if (id === 'reg' && p.region !== 'credit') continue;
+    add(id, name, p.initial[id], p.quarter && q ? iso(y, 3 * q - 2, 1) : first(y));
+  }
+  for (const c of p.carry) add(c.id, CARRY[c.type] + ' ' + c.origin, c.min, first(y), c.end, c);
+  const ids = p.order.flatMap((k) =>
+    k === 'adv'
+      ? ['q1', 'q2', 'q3', 'q4']
+      : k === 'carry'
+        ? [...p.carry].sort((a, b) => a.end.localeCompare(b.end)).map((c) => c.id)
+        : [k],
+  );
+  return { all, ordered: ids.map((k) => all[k]).filter(Boolean) };
+}
+const remain = (b) => b.amount - b.used;
+const openAt = (b, d) => b && b.start <= d && d <= b.end;
+const mid = (m) => Math.ceil(m / 2);
+function slotLabel(i, m) {
+  if (i.from === 0 && i.to === m) return 'Hele dag';
+  if (i.from === 0 && i.to === mid(m)) return 'Voormiddag';
+  if (i.to === m && i.from === mid(m)) return 'Namiddag';
+  if (i.from === 0) return 'Begin werkdag';
+  if (i.to === m) return 'Einde werkdag';
+  return 'Vanaf ' + time(i.from) + ' in de werkdag';
+}
+function slot(m, part) {
+  return part === 'am' ? [0, mid(m)] : part === 'pm' ? [mid(m), m] : [0, m];
+}
+const hit = (a, b) => a.from < b.to && a.to > b.from;
+const activeOn = (e, d) =>
+  d >= e.start && d <= e.end && (!e.dates || e.dates.includes(d)) && !(e.skip || []).includes(d);
+function requested(e, d, m) {
+  if (!activeOn(e, d)) return null;
+  let part = e.part || 'full';
+  if (interruption(e.type) && e.form !== 'full') part = e.pattern[wd(d)];
+  if (!part || part === 'work') return null;
+  if (e.type === 'study') {
+    const offset = e.offset === 'pm' ? mid(m) : e.offset === 'end' ? Math.max(0, m - e.minutes) : 0;
+    return { from: offset, to: offset + e.minutes, part: 'hours' };
+  }
+  const [from, to] = slot(m, part);
+  return { from, to, part };
+}
+function periodAvailable(day) {
+  const used = day.items.slice().sort((a, b) => a.from - b.from),
+    free = [];
+  let x = 0;
+  for (const p of used) {
+    if (p.from > x) free.push({ from: x, to: p.from });
+    x = p.to;
+  }
+  if (x < day.m) free.push({ from: x, to: day.m });
+  return free;
+}
+function allocate(bag, d, n, choice, split) {
+  let seq = choice === 'auto' ? bag.ordered : [bag.all[choice]],
+    left = n,
+    slices = [];
+  for (const b of seq) {
+    if (!openAt(b, d) || remain(b) <= 0 || (!split && remain(b) < left)) continue;
+    const use = Math.min(left, remain(b));
+    slices.push({ id: b.id, min: use });
+    left -= use;
+    if (!left) break;
+  }
+  if (left) return { left };
+  for (let a of slices) bag.all[a.id].used += a.min;
+  return { slices, left: 0 };
+}
+function countAlt(stat, item, d, m) {
+  let a = (stat[item.type] ??= { min: 0, days: 0, dates: new Set() });
+  a.min += item.to - item.from;
+  a.days += (item.to - item.from) / m;
+  a.dates.add(d);
+}
+// Eén rekenpad voor de tabel, de voorbeelden, de CSV en de scenariovergelijking.
+function calculate(s, y, profile = pc) {
+  const p = annual(s, y, profile),
+    bag = sources(p, y),
+    cal = holidays(y, p),
+    map = {},
+    issues = [],
+    alt = {},
+    byEvent = {};
+  const totals = {
+    calendar: 0,
+    weekends: 0,
+    holidays: 0,
+    weekHolidays: 0,
+    work: 0,
+    worked: 0,
+    absent: 0,
+    free: 0,
+    partial: 0,
+    altMin: 0,
+    altDays: 0,
+    paid: 0,
+    paidDays: 0,
+    carry: 0,
+    carryDays: 0,
+    baseMin: 0,
+    workMin: 0,
+  };
+  for (const d of dates(first(y), last(y))) {
+    const w = wd(d),
+      h = cal.fixed[d] || '',
+      m = h ? 0 : p.week[w];
+    const day = (map[d] = { d, w, h, m, items: [], traces: [], free: m });
+    totals.calendar++;
+    totals.weekends += +(w >= 5);
+    totals.holidays += +!!h;
+    totals.weekHolidays += +!!(h && p.week[w]);
+    totals.work += +(m > 0);
+    totals.baseMin += m;
+  }
+  for (const e of s.events) {
+    if (e.end < first(y) || e.start > last(y)) continue;
+    byEvent[e.id] = { min: 0, days: 0, dates: [] };
+    for (const d of dates(maxd(first(y), e.start), mind(last(y), e.end))) {
+      const day = map[d],
+        r = requested(e, d, day.m);
+      if (!r) continue;
+      if (!day.m) {
+        if (!e.dates) day.traces.push(e.type);
+        continue;
+      }
+      const other = day.items.find((a) => hit(r, a));
+      if (r.to > day.m || r.from < 0 || r.to <= r.from || other) {
+        issues.push({
+          d,
+          event: e.id,
+          other: other?.id,
+          text: other
+            ? kind(e.type) + ' overlapt met ' + kind(other.type) + '. Kies een ander dagdeel.'
+            : 'De gekozen uren passen niet in de werkdag van ' + time(day.m) + '.',
+        });
+        continue;
+      }
+      day.items.push({ ...r, id: e.id, type: e.type });
+      const n = r.to - r.from,
+        es = byEvent[e.id];
+      day.free -= n;
+      es.min += n;
+      es.days += n / day.m;
+      es.dates.push(d);
+      countAlt(alt, { ...r, type: e.type }, d, day.m);
+      totals.altMin += n;
+      totals.altDays += n / day.m;
+    }
+  }
+  for (const a of p.paid) {
+    const day = map[a.date],
+      bad = (text, funds = false) => issues.push({ d: a.date, paid: a.id, text, funds });
+    if (!day?.m || a.from < 0 || a.to > day.m || a.from >= a.to) {
+      bad('Deze betaalde uren vallen buiten het werkrooster of op een vrije dag.');
+      continue;
+    }
+    const overlap = day.items.find((i) => hit(i, a));
+    if (overlap) {
+      issues.push({
+        d: a.date,
+        paid: a.id,
+        event: overlap.id,
+        text:
+          'Dezelfde uren zijn al gepland als ' +
+          (overlap.type === 'paid' ? 'betaald verlof' : kind(overlap.type)) +
+          '.',
+      });
+      continue;
+    }
+    const n = a.to - a.from;
+    if (
+      !a.slices.length ||
+      sum(a.slices, (i) => i.min) !== n ||
+      new Set(a.slices.map((i) => i.id)).size !== a.slices.length ||
+      a.slices.some((i) => !openAt(bag.all[i.id], a.date) || i.min > remain(bag.all[i.id]) || i.min <= 0)
+    ) {
+      bad('De gekozen teller heeft onvoldoende geldige uren.', true);
+      continue;
+    }
+    for (const i of a.slices) {
+      const b = bag.all[i.id];
+      b.used += i.min;
+      if (b.carry) {
+        totals.carry += i.min;
+        totals.carryDays += i.min / day.m;
+      }
+    }
+    totals.paid += n;
+    totals.paidDays += n / day.m;
+    day.items.push({ ...a, type: 'paid' });
+    day.free -= n;
+  }
+  for (const day of Object.values(map)) {
+    totals.free += +(day.free === 0);
+    totals.worked += +(day.free > 0);
+    totals.partial += +(day.free > 0 && day.free < day.m);
+    totals.absent += +(day.free < day.m);
+    totals.workMin += day.free;
+    day.items.sort((a, b) => a.from - b.from);
+  }
+  totals.initial = sum(bag.ordered, (b) => b.amount);
+  totals.balance = sum(bag.ordered, remain);
+  totals.transferred = sum(
+    bag.ordered.filter((b) => b.carry),
+    (b) => b.amount,
+  );
+  totals.leftCarry = totals.transferred - totals.carry;
+  const ref = mind(last(y), maxd(first(y), today()));
+  totals.expired = sum(
+    bag.ordered.filter((b) => b.carry && b.end < ref),
+    remain,
+  );
+  totals.soon = sum(
+    bag.ordered.filter((b) => b.carry && b.end >= ref && b.end <= plus(ref, 30)),
+    remain,
+  );
+  return { y, p, bag, cal, map, issues, alt, byEvent, totals };
+}
+function involved(s) {
+  const ys = new Set(Object.keys(s.years).map(Number));
+  for (const e of s.events) for (let y = yr(e.start); y <= yr(e.end); y++) ys.add(y);
+  return [...ys].sort();
+}
+function eventTotals(s, all = null) {
+  const ev = {},
+    school = {},
+    birth = {},
+    foster = {};
+  for (const e of s.events) ev[e.id] = { min: 0, days: 0, n: 0 };
+  for (const y of involved(s)) {
+    const c = all?.[y] || calculate(s, y);
+    for (const [id, t] of Object.entries(c.byEvent)) {
+      let v = ev[id];
+      v.min += t.min;
+      v.days += t.days;
+      v.n += t.dates.length;
+      let e = s.events.find((e) => e.id === id);
+      if (e.type === 'study') school[e.school] = (school[e.school] || 0) + t.min;
+      if (e.type === 'birth') birth[e.event] = (birth[e.event] || 0) + t.dates.length;
+      if (e.type === 'fosterCare') foster[y] = (foster[y] || 0) + t.dates.length;
+    }
+  }
+  return { ev, school, birth, foster };
+}
+function describeIssues(list) {
+  return (
+    list
+      .slice(0, 3)
+      .map((i) => pretty(i.d) + ' · ' + i.text)
+      .join(' ') + (list.length > 3 ? ' Nog ' + (list.length - 3) + ' conflict(en).' : '')
+  );
+}
+// Regelmodule · bronnen en ingangsdatums staan los van de kalender.
+const LINKS = {
+  parent:
+    'https://www.rva.be/burgers/loopbaanonderbreking-tijdskrediet-en-thematische-verloven/thematische-verloven-alle-sectoren/ouderschapsverlof',
+  care: 'https://www.rva.be/burgers/loopbaanonderbreking-tijdskrediet-en-thematische-verloven/thematische-verloven-alle-sectoren/verlof-voor-mantelzorg',
+  medical:
+    'https://www.rva.be/burgers/loopbaanonderbreking-tijdskrediet-en-thematische-verloven/thematische-verloven-alle-sectoren/verlof-voor-medische-bijstand',
+  palliative:
+    'https://www.rva.be/burgers/loopbaanonderbreking-tijdskrediet-en-thematische-verloven/thematische-verloven-alle-sectoren/palliatief-verlof',
+  credit:
+    'https://www.rva.be/burgers/loopbaanonderbreking-tijdskrediet-en-thematische-verloven/tijdskrediet-privesector/tijdskrediet-met-motief',
+  study:
+    'https://www.vlaanderen.be/werken/opleiding-op-de-werkplek/als-werknemer-een-opleiding-volgen/vlaams-opleidingsverlof/vlaams-opleidingsverlof-inplannen',
+  short:
+    'https://werk.belgie.be/nl/themas/arbeidsovereenkomsten/schorsing-van-de-arbeidsovereenkomst/oorzaken-van-schorsing-hoofde-12',
+  birth: 'https://werk.belgie.be/nl/themas/feestdagen-en-verloven/geboorteverlof',
+  maternal: 'https://werk.belgie.be/nl/themas/feestdagen-en-verloven/moederschapsverlof',
+  adopt: 'https://werk.belgie.be/nl/themas/feestdagen-en-verloven/adoptieverlof',
+  foster: 'https://werk.belgie.be/nl/themas/feestdagen-en-verloven/pleegouderverlof',
+  fosterCare: 'https://werk.belgie.be/nl/themas/feestdagen-en-verloven/pleegzorgverlof',
+  holidays: 'https://werk.belgie.be/nl/themas/feestdagen-en-verloven/feestdagen',
+  regional:
+    'https://www.hetacv.be/je-rechten/werken-in-de-prive-sector/vakantie/wettelijke-feestdagen?EnrichmentType=Sectors&EnrichmentValue=137',
+  paid: 'https://www.partena-professional.be/nl/onze-inzichten/infoflashes/spelregels-bij-het-toekennen-van-vakantiedagen',
+};
+
+const MOTIVES = {
+  child: 'Zorg voor een kind jonger dan 8',
+  disability: 'Zorg voor een kind met een handicap onder 21',
+  pall: 'Palliatieve zorg',
+  family: 'Zorg voor een zwaar ziek gezins- of familielid',
+  minor: 'Zorg voor een zwaar ziek minderjarig kind',
+  study: 'Erkende opleiding',
+};
+const CASES = {
+  wedding: 'Eigen huwelijk',
+  relative: 'Huwelijk van een naaste',
+  loss: 'Overlijden van partner of kind',
+  parent: 'Overlijden van een (schoon)ouder',
+  live: 'Overlijden van een inwonende naaste',
+  other: 'Overlijden van een niet-inwonende naaste',
+  communion: 'Plechtige communie of feest vrijzinnige jeugd',
+  jury: 'Jury, getuigenis of arbeidsrechtbank',
+  custom: 'Andere gebeurtenis',
+};
+const allowance = (d) => (d >= '2023-01-01' ? 20 : d >= '2021-01-01' ? 15 : 10);
+const blocks = { full: 1, half: 2, fifth: 5, tenth: 10 };
+function maternity(e) {
+  const due = e.event,
+    b = e.actual || due,
+    extra = e.multiple ? 49 : 35,
+    pre = +e.pre * 7;
+  const start = mind(plus(due, -7 - pre), b),
+    obligatory = mind(plus(due, -7), b),
+    post = plus(b, 62);
+  const unused = Math.max(0, extra - Math.max(0, span(start, obligatory) - 1));
+  return { start, end: plus(post, unused), post, obligatory, b };
+}
+function stage(e, d) {
+  if (e.type !== 'maternal') return '';
+  const v = maternity(e);
+  return d < v.obligatory
+    ? 'facultatief vóór de geboorte'
+    : d < v.b
+      ? 'verplichte rust vóór de geboorte'
+      : d <= v.post
+        ? 'verplichte rust na de geboorte'
+        : 'facultatieve verlenging';
+}
+function advice(e, s, ct) {
+  const t = e.type,
+    d = e.event,
+    f = e.form,
+    a = e.start,
+    z = e.end,
+    mon = monthCount(a, z),
+    duration = span(a, z),
+    out = [],
+    warnings = [];
+  const add = (x) => out.push(x),
+    warn = (x) => warnings.push(x);
+  const n = ct.ev[e.id]?.n || 0;
+  const where = (l, r, dates = e.dates || []) => {
+    if (dates.some((v) => activeOn(e, v) && (v < l || v > r)))
+      warn('Een gekozen datum ligt buiten de aangegeven periode.');
+  };
+  if (interruption(t)) {
+    if (f !== 'full') {
+      for (let y = yr(a); y <= yr(z); y++) {
+        const p = annual(s, y),
+          w = p.week;
+        const free = sum(w, (m, i) => {
+          const [u, v] = slot(m, e.pattern[i]);
+          return e.pattern[i] === 'work' ? 0 : v - u;
+        });
+        const fraction = 1 / blocks[f];
+        if (Math.abs(free - fraction * sum(w)) > 1 || sum(w) !== p.standard * 5)
+          warn(
+            y +
+              ' · Controleer je basisrooster. Je kiest ' +
+              time(free) +
+              ' op ' +
+              time(sum(w)) +
+              ' per week. De gekozen vorm is ' +
+              FORMS[f].toLowerCase() +
+              '.',
+          );
+      }
+    }
+    if (e.right != null) {
+      const weeks = e.rightUnit === 'weeks',
+        amount = weeks ? duration / 7 : mon;
+      add(
+        'Zelf opgegeven recht bij de start van dit blok · ' +
+          num(e.right) +
+          (weeks ? ' weken' : ' maanden') +
+          ' in deze vorm.',
+      );
+      if (!amount) warn('Vergelijk deze onvolledige maanden zelf met je recht.');
+      else if (amount > e.right) warn('De periode overschrijdt je opgegeven resterende recht.');
+      else add('Na dit blok · ' + num(e.right - amount) + (weeks ? ' weken.' : ' maanden.'));
+    }
+  }
+  if (t === 'parent') {
+    const b = blocks[f];
+    add(
+      'Per kind maximaal 4 maanden voltijds of een gelijkwaardige duur. Voor deze vorm geldt doorgaans een blok van ' +
+        b +
+        (b === 1 ? ' maand' : ' maanden') +
+        ' of een veelvoud, tot ' +
+        4 * b +
+        ' maanden. Controleer leeftijd, tewerkstelling en eerder gebruik.',
+    );
+    if (f === 'tenth') add('Voor 1/10 is het akkoord van je werkgever nodig.');
+    if (!mon || mon % b !== 0)
+      warn(
+        f === 'full' && duration % 7 === 0
+          ? 'Opname per week vergt doorgaans werkgeversakkoord.'
+          : f === 'half' && mon
+            ? 'Afwijkende halftijdse maandblokken vragen doorgaans werkgeversakkoord.'
+            : 'Deze periode past niet in de gebruikelijke opnameblokken. Controleer de voorwaarden bij de RVA.',
+      );
+    if (z > through(a, b * 4)) warn('Deze periode is langer dan de gewone maximumduur per kind.');
+  }
+  if (t === 'unpaid')
+    add(
+      'Voor onbetaald verlof is in principe een akkoord met je werkgever nodig. Gewone verloftellers blijven intact.',
+    );
+  if (t === 'credit') {
+    let low = f === 'fifth' ? 6 : 3,
+      high = 0;
+    if (e.reason === 'pall') low = high = 1;
+    if (['minor', 'family'].includes(e.reason)) {
+      low = 1;
+      high = 3;
+    }
+    add(
+      'Voorwaarden verschillen per motief, cao en werkrooster. Richtduur per aanvraag · ' +
+        (high === 1
+          ? '1 maand, één verlenging mogelijk.'
+          : high
+            ? '1 tot 3 maanden.'
+            : 'minstens ' + low + ' maanden.'),
+    );
+    if (z < through(a, low) || (high && z > through(a, high)))
+      warn('Controleer de aanvraagduur en eventuele uitzonderingen voor dit motief.');
+  }
+  if (t === 'care') {
+    add('Een erkenning als mantelzorger voor sociale rechten via het ziekenfonds is vereist.');
+    if (a >= '2026-07-01') {
+      const k = f === 'full' ? 1 : 2;
+      add(
+        'Vanaf juli 2026 doorgaans blokken van ' +
+          (k === 1 ? '1 maand' : '2 maanden') +
+          '. Maximum over de loopbaan in deze vorm · ' +
+          { full: 6, half: 12, fifth: 30 }[f] +
+          ' maanden.',
+      );
+      if (!mon || mon % k)
+        warn(
+          f === 'fifth'
+            ? 'Controleer de vereiste blokken van twee maanden.'
+            : 'Voor een afwijkend blok kan werkgeversakkoord nodig zijn.',
+        );
+    } else warn('Controleer de regels van vóór juli 2026 voor deze periode.');
+  }
+  if (t === 'medical') {
+    add(
+      'Gewoonlijk 1 tot 3 maanden per aanvraag. Voeg een verlenging als apart blok toe. Afwijkingen hangen onder meer af van de opnamevorm.',
+    );
+    if (z < through(a, 1) || z > through(a, 3))
+      warn('Controleer de afwijkende duur. Korte voltijdse blokken kunnen werkgeversakkoord vereisen.');
+  }
+  if (t === 'palliative') {
+    add(
+      'Doorgaans één maand per aanvraag, per patiënt maximaal twee verlengingen van één maand.' +
+        (a >= '2026-12-06'
+          ? ' Sinds 6 december 2026 kan een opsplitsing per week met werkgeversakkoord.'
+          : ''),
+    );
+    if (mon !== 1) warn('Controleer deze afwijkende duur en vraag zo nodig akkoord.');
+  }
+  if (t === 'study') {
+    const bal = s.schools[e.school],
+      used = ct.school[e.school] || 0;
+    add(
+      'Schooljaar ' +
+        schoolName(e.school) +
+        ' · ' +
+        time(used) +
+        ' ingepland' +
+        (bal != null ? ' van ' + time(bal) + ' · ' + time(bal - used) + ' over.' : '. Saldo nog onbekend.'),
+    );
+    add(
+      'Stem je opname af met je werkgever. Doorgaans vanaf één dag vóór tot twee dagen na de opleiding. Voor sommige opleidingen moeten les- en werkuren samenvallen.',
+    );
+    if (bal != null && used > bal) warn('Je overschrijdt je opleidingssaldo met ' + time(used - bal) + '.');
+    if ((e.dates || [a, z]).some((x) => activeOn(e, x) && schoolOf(x) !== e.school))
+      warn('Controleer het gekozen schooljaar. Splits de periode als je twee saldi wil gebruiken.');
+  }
+  if (t === 'birth') {
+    const end = through(d, 4),
+      used = ct.birth[d] || 0,
+      limit = allowance(d);
+    add(
+      (e.expected ? 'Vermoedelijke' : 'Werkelijke') +
+        ' geboorte · ' +
+        pretty(d) +
+        ' t/m ' +
+        pretty(end) +
+        '. ' +
+        limit +
+        ' dagen, ' +
+        used +
+        ' gepland, ' +
+        (limit - used) +
+        ' over. Gebruik dezelfde geboortedatum voor één saldo.',
+    );
+    where(d, end);
+    if (used > limit) warn('Het geboorteverlof overschrijdt het aantal beschikbare dagen.');
+  }
+  if (t === 'short') {
+    let cap = 0;
+    if (e.part && e.part !== 'full') warn('Controleer of een dagdeel is toegestaan voor deze gebeurtenis.');
+    if (!d) warn('Vul de gebeurtenisdatum aan om de opnameperiode te toetsen.');
+    if (e.reason === 'wedding' && !d) add('Normaal 2 dagen in de huwelijksweek of de week erna.');
+    if (e.reason === 'wedding' && d) {
+      const l = plus(d, -wd(d)),
+        r = plus(l, 13);
+      add('2 dagen in de huwelijksweek of de week erna · ' + pretty(l) + ' t/m ' + pretty(r) + '.');
+      where(l, r);
+      cap = 2;
+    }
+    if (e.reason === 'relative' && d) {
+      add('Voor de aangeduide familieleden geldt de huwelijksdag zelf. Controleer de verwantschap.');
+      where(d, d);
+      cap = 1;
+    }
+    if (['loss', 'parent', 'live', 'other'].includes(e.reason)) {
+      cap = { loss: 10, parent: 3, live: 2, other: 1 }[e.reason];
+      add(
+        {
+          loss: '10 dagen · 3 tussen overlijden en uitvaart, 7 binnen het jaar na overlijden.',
+          parent: '3 dagen tussen overlijden en uitvaart.',
+          live: 'Voor bepaalde inwonende naasten 2 dagen tussen overlijden en uitvaart.',
+          other: 'Voor bepaalde niet-inwonende naasten 1 dag op de uitvaart.',
+        }[e.reason] + ' Controleer verwantschap en afspraken.',
+      );
+      if (d && e.funeral && e.funeral < d)
+        warn('De uitvaartdatum ligt voor de gebeurtenis. Controleer beide datums.');
+      if (!e.funeral) warn('De uitvaartdatum ontbreekt. De periode is niet volledig getoetst.');
+      if (d && e.funeral) {
+        if (e.reason === 'loss') {
+          where(d, shiftMonth(d, 12));
+          if ((e.dates || []).filter((x) => x > e.funeral).length > 7)
+            warn('Controleer de verdeling vóór en na de uitvaart.');
+        } else where(e.reason === 'other' ? e.funeral : d, e.funeral);
+      }
+    }
+    if (e.reason === 'communion') {
+      add(
+        '1 dag op de plechtigheid. Bij een inactiviteitsdag geldt de gewone werkdag direct ervoor of erna.',
+      );
+      cap = 1;
+    }
+    if (e.reason === 'jury') {
+      add('De nodige tijd voor de oproeping, maximaal 5 dagen.');
+      cap = 5;
+    }
+    if (e.reason === 'custom') warn('Controleer de gebeurtenis, toegelaten duur en periode met HR.');
+    if (cap && n > cap) warn('Meer dan ' + cap + ' dag(en) gepland voor deze gebeurtenis.');
+  }
+  if (['adopt', 'foster'].includes(t)) {
+    const k = t === 'adopt' ? 2 : 12,
+      lim = through(d, k),
+      extra = yr(a) >= 2027 ? 5 : yr(a) >= 2025 ? 4 : yr(a) >= 2023 ? 3 : yr(a) >= 2021 ? 2 : 1;
+    add(
+      'Gewoonlijk starten binnen ' +
+        k +
+        ' maanden na inschrijving (richtdatum ' +
+        pretty(lim) +
+        '). Maximaal 6 aaneengesloten weken per ouder, met mogelijk ' +
+        extra +
+        ' extra te verdelen weken. Aanvraag- én startdatum tellen mee. ' +
+        (t === 'foster'
+          ? 'Langdurige pleegzorg vereist.'
+          : 'Bij interlandelijke adoptie kan een andere start gelden.'),
+    );
+    if (a < d || a > lim || duration % 7 || duration > 7 * (6 + extra))
+      warn('Controleer de startdatum, volledige weken en eventuele uitzonderingen of verlengingen.');
+  }
+  if (t === 'fosterCare') {
+    add(
+      'Voor specifieke verplichtingen als pleegouder. Maximaal 6 dagen per kalenderjaar, zo nodig te verdelen over beide pleegouders.',
+    );
+    for (let y = yr(a); y <= yr(z); y++)
+      if (ct.foster[y] > 6) warn('Meer dan zes dagen pleegzorgverlof in ' + y + '.');
+  }
+  if (t === 'maternal') {
+    const v = maternity(e);
+    add(
+      'Indicatieve rust · ' +
+        pretty(v.start) +
+        ' t/m ' +
+        pretty(v.end) +
+        '. Verplicht vanaf ' +
+        pretty(v.obligatory) +
+        ' vóór de geboorte en 9 weken vanaf de geboorte t/m ' +
+        pretty(v.post) +
+        '. De overige weken zijn flexibel.',
+    );
+    if (v.b !== e.event || e.multiple || a !== v.start || z !== v.end)
+      warn(
+        'Afwijkende datum, meerling of aangepaste duur. Laat de overdraagbare weken en effectieve rust bevestigen.',
+      );
+  }
+  return { info: out, warnings };
+}
+
+// Opslag per profiel. Versie 3 behoudt de oorspronkelijke sleutels als herstelkopie.
+const key = (p) => 'verlofSimulator_v3_' + p,
+  RECENT = 'verlofSimulator_last',
+  THEME = 'verlofSimulator_theme';
+let pc = 'PC200',
+  year = CY,
+  book,
+  S,
+  A,
+  C,
+  counts,
+  snapshot = null,
+  unsafe = '',
+  stale = false,
+  unsaved = false,
+  undo = null,
+  pin = '',
+  mode = 'view',
+  dirty = false,
+  expireToast;
+let damaged = false;
+const pendingProfiles = new Map();
+const fail = (msg) => {
+  throw new Error(msg);
+};
+const guard = (ok, m = 'Controleer de inhoud van dit bestand.') => {
+  if (!ok) fail(m);
+};
+const own = (o, k) => Object.hasOwn(o, k),
+  int = (m, max = 6000000) => Number.isInteger(m) && m >= 0 && m <= max;
+const safeId = (x) => typeof x === 'string' && /^[\w-]{1,80}$/.test(x) && !Object.hasOwn(Object.prototype, x);
+const validYear = (y) =>
+  (typeof y === 'number' || (typeof y === 'string' && /^\d{4}$/.test(y))) &&
+  Number.isInteger(+y) &&
+  +y >= 1901 &&
+  +y <= 2198;
+const validRange = (a, b) =>
+  valid(a) && valid(b) && validYear(yr(a)) && validYear(yr(b)) && a <= b && span(a, b) <= 2200;
+function validateYear(p, y) {
+  guard(
+    validYear(y) &&
+      int(p.standard, 1440) &&
+      p.standard > 0 &&
+      p.week.length === 7 &&
+      p.week.every((v) => int(v, 1440)) &&
+      sum(p.week) > 0,
+    'Controleer je standaarddag en rooster. Vul minstens één werkdag in.',
+  );
+  guard(
+    Array.isArray(p.carry) &&
+      Array.isArray(p.paid) &&
+      typeof p.split === 'boolean' &&
+      typeof p.quarter === 'boolean' &&
+      typeof p.ready === 'boolean' &&
+      typeof p.regionalDay === 'string' &&
+      p.replace &&
+      typeof p.replace === 'object',
+  );
+  guard(
+    own(REG, p.region) &&
+      Object.keys(BASIC).every((k) => int(p.initial[k])) &&
+      Array.isArray(p.order) &&
+      p.order.length === 6 &&
+      Object.keys(PRIOR).every((k) => p.order.includes(k)),
+  );
+  guard(p.region !== 'fixed' || inYear(p.regionalDay, y), 'Kies een vaste gemeenschapsdag in dit jaar.');
+  const h = holidays(y, p),
+    assigned = new Set();
+  guard(
+    !h.regional || !h.h[h.regional],
+    'De gemeenschapsdag valt op een wettelijke feestdag. Kies de afgesproken andere datum.',
+  );
+  for (let d of Object.keys(h.marked)) {
+    if (p.week[wd(d)]) continue;
+    const r = p.replace[d];
+    if (!r || r === 'flex') continue;
+    guard(
+      inYear(r, y) && p.week[wd(r)] && !h.marked[r] && !assigned.has(r),
+      'Elke vervangingsdag moet een andere werkdag in dit jaar zijn. Controleer ' + pretty(d) + '.',
+    );
+    assigned.add(r);
+  }
+  const ids = new Set([...Object.keys(BASIC), 'auto', 'carry', 'adv']);
+  for (const b of p.carry) {
+    guard(
+      safeId(b.id) &&
+        !ids.has(b.id) &&
+        own(CARRY, b.type) &&
+        validYear(b.origin) &&
+        b.origin < y &&
+        valid(b.end) &&
+        b.end >= first(y) &&
+        int(b.min) &&
+        b.min > 0 &&
+        typeof b.note === 'string',
+      'Controleer de oorsprong, duur en vervaldatum van je overdracht.',
+    );
+    guard(typeof b.value === 'string' && b.note.length <= 160 && ['hours', 'days'].includes(b.unit));
+    const units = b.unit === 'days' ? Math.round(dec(b.value) * p.standard) : parseTime(b.value, false);
+    guard(units === b.min, 'Het aantal uren van een overdracht wijkt af van de opgegeven hoeveelheid.');
+    ids.add(b.id);
+  }
+  const paidIds = new Set();
+  for (const a of p.paid) {
+    guard(
+      (own(PART, a.part) || a.part === 'rest') &&
+        inYear(a.date, y) &&
+        safeId(a.id) &&
+        !paidIds.has(a.id) &&
+        int(a.from, 1440) &&
+        int(a.to, 1440) &&
+        a.to > a.from &&
+        Array.isArray(a.slices) &&
+        a.slices.every((i) => int(i.min) && safeId(i.id)),
+      'Ongeldige betaalde opname.',
+    );
+    paidIds.add(a.id);
+  }
+}
+function checkEvent(e) {
+  guard(
+    safeId(e.id) && own(ABS, e.type) && validRange(e.start, e.end),
+    'Controleer de periode. Kies datums in chronologische volgorde, maximaal zes jaar.',
+  );
+  if (e.dates)
+    guard(
+      discrete(e.type) &&
+        Array.isArray(e.dates) &&
+        e.dates.length > 0 &&
+        e.dates.every((d) => valid(d) && d >= e.start && d <= e.end) &&
+        new Set(e.dates).size === e.dates.length,
+      'Kies minstens één datum.',
+    );
+  if (interruption(e.type)) {
+    guard(own(FORMS, e.form) && (e.form !== 'tenth' || e.type === 'parent'));
+    if (e.form !== 'full')
+      guard(
+        e.pattern.length === 7 &&
+          e.pattern.every((x) => x === 'work' || own(PART, x)) &&
+          e.pattern.some((x) => x !== 'work'),
+        'Duid minstens één vrije dag of dagdeel aan.',
+      );
+    guard(e.right == null || (Number.isFinite(e.right) && e.right >= 0), 'Controleer het resterende recht.');
+  }
+  if (['birth', 'adopt', 'foster', 'maternal', 'fosterCare'].includes(e.type))
+    guard(valid(e.event), 'Vul de gebeurtenisdatum in.');
+  if (e.type === 'maternal')
+    guard(
+      (!e.actual || valid(e.actual)) && int(e.pre, e.multiple ? 7 : 5),
+      'Controleer de bevallingsdatum en de gekozen weken.',
+    );
+  if (e.type === 'study')
+    guard(
+      ['start', 'end', 'pm'].includes(e.offset) &&
+        int(e.minutes, 1440) &&
+        e.minutes > 0 &&
+        validYear(e.school),
+      'Vul een geldige duur per opleidingsdag en een schooljaar in.',
+    );
+  if (e.type === 'short')
+    guard(
+      own(CASES, e.reason) && (!e.event || valid(e.event)) && (!e.funeral || valid(e.funeral)),
+      'Controleer de gebeurtenis.',
+    );
+  if (e.type === 'credit') guard(own(MOTIVES, e.reason), 'Kies een motief.');
+  if (e.part) guard(own(PART, e.part));
+  if (e.skip) guard(Array.isArray(e.skip) && e.skip.every(valid));
+}
+function verifyScenario(s) {
+  guard(
+    safeId(s.id) &&
+      typeof s.name === 'string' &&
+      s.name.trim() &&
+      s.name.length <= 70 &&
+      s.years &&
+      s.schools &&
+      Array.isArray(s.events) &&
+      s.events.length < 5000,
+  );
+  guard(Object.entries(s.schools).every(([y, v]) => validYear(y) && int(v)));
+  guard(Array.isArray(s.notes) && s.notes.every((v) => typeof v === 'string'));
+  for (let [y, p] of Object.entries(s.years)) {
+    guard(validYear(y));
+    validateYear(p, +y);
+    for (const a of p.paid)
+      if (a.part !== 'rest') {
+        const [u, w] = slot(p.week[wd(a.date)], a.part);
+        guard(a.from === u && a.to === w, 'De dagdelen passen niet in dit rooster.');
+      }
+  }
+  const ids = new Set();
+  for (let e of s.events) {
+    checkEvent(e);
+    guard(!ids.has(e.id));
+    ids.add(e.id);
+    if (['short', 'birth', 'fosterCare'].includes(e.type)) guard(e.dates?.length);
+    if (!['short', 'unpaid'].includes(e.type)) guard(!e.part || e.part === 'full');
+    if (e.dates) guard(e.dates[0] === e.start && e.dates.at(-1) === e.end);
+  }
+  for (const y of involved(s)) {
+    const errors = calculate(s, y).issues;
+    guard(!errors.length, describeIssues(errors));
+  }
+}
+function legacy(raw, y, profile, s) {
+  const v = JSON.parse(raw),
+    p = basePlan(profile, y),
+    cs = v.countersInitial;
+  guard(cs && (!v.year || +v.year === y) && (!v.pcCode || v.pcCode === profile));
+  let problems = 0;
+  const read = (x, unit) => {
+    if (x == null) return 0;
+    let m = Math.round(+x * unit);
+    if (!int(m)) {
+      problems++;
+      return 0;
+    }
+    return m;
+  };
+  for (const [id, k] of Object.entries({
+    stat: 'statutory',
+    rep: 'replacement',
+    reg: 'regional',
+    sen: 'seniority',
+  }))
+    p.initial[id] = cs[k + 'CH'] != null ? read(cs[k + 'CH'], 0.6) : read(cs[k], 60);
+  for (let i = 0; i < 4; i++)
+    p.initial['q' + (i + 1)] = cs.advCH ? read(cs.advCH[i], 0.6) : read(cs.adv?.[i], 60);
+  if (p.initial.reg || profile === 'PC306') p.region = 'credit';
+  p.ready = !!v.inputsLocked;
+  const bag = sources(p, y),
+    fed = holidays(y, p).h;
+  for (const [date, vv] of Object.entries(v.daySelections || {})) {
+    try {
+      guard(inYear(date, y) && p.week[wd(date)] && !fed[date]);
+      const [from, to] = slot(p.standard, vv.half ? 'am' : 'full'),
+        a = { id: uid(), date, from, to, part: vv.half ? 'am' : 'full', slices: [] };
+      const arr = vv.segments || [vv],
+        rawMin = arr.map((i) => (i.hoursCH != null ? +i.hoursCH * 0.6 : +i.hours * 60));
+      guard(
+        rawMin.length > 0 &&
+          rawMin.every((x) => x > 0) &&
+          Math.abs(sum(rawMin) - (to - from)) < 0.32 &&
+          (!vv.totalCH || Math.round(vv.totalCH * 0.6) === to - from),
+      );
+      let left = to - from;
+      for (let i = 0; i < arr.length; i++) {
+        const item = arr[i];
+        if (item.type === 'ADV') guard(int(item.advBucket, 3));
+        const id =
+          item.type === 'ADV'
+            ? 'q' + (+item.advBucket + 1)
+            : { STATUTORY: 'stat', SENIORITY: 'sen', REGIONAL: 'reg', REPLACEMENT: 'rep' }[item.type];
+        const min = i === arr.length - 1 ? left : Math.round(rawMin[i]);
+        guard(bag.all[id] && min > 0 && min <= remain(bag.all[id]) && !a.slices.some((v) => v.id === id));
+        a.slices.push({ id, min });
+        left -= min;
+      }
+      for (const i of a.slices) bag.all[i.id].used += i.min;
+      p.paid.push(a);
+    } catch {
+      problems++;
+    }
+  }
+  if (p.paid.length) p.ready = true;
+  if (problems)
+    s.notes.push(
+      y +
+        ' · ' +
+        problems +
+        ' ongeldige oudere waarde(n) of boeking(en) overgeslagen. Controleer je oorspronkelijke planning.',
+    );
+  s.years[y] = p;
+}
+function active() {
+  S = book.scenarios.find((s) => s.id === book.active);
+  A = annual(S, year);
+  C = calculate(S, year);
+  counts = eventTotals(S);
+}
+function readPrefs() {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT) || '{}');
+    if (own(PC, v.pc) && validYear(v.year)) {
+      pc = v.pc;
+      year = +v.year;
+    }
+    document.documentElement.dataset.theme = localStorage.getItem(THEME) === 'dark' ? 'dark' : 'light';
+  } catch {}
+}
+function load(profile) {
+  pc = profile;
+  damaged = false;
+  if (pendingProfiles.has(pc)) {
+    ({ book, snapshot, unsafe, stale, unsaved, damaged, undo } = pendingProfiles.get(pc));
+    pendingProfiles.delete(pc);
+    active();
+    return;
+  }
+  book = group();
+  unsafe = '';
+  stale = false;
+  unsaved = false;
+  undo = null;
+  snapshot = null;
+  try {
+    snapshot = localStorage.getItem(key(pc));
+    if (snapshot !== null) {
+      const b = JSON.parse(snapshot);
+      guard(
+        b.version === 3 &&
+          b.scenarios?.length &&
+          new Set(b.scenarios.map((s) => s.id)).size === b.scenarios.length &&
+          b.scenarios.some((s) => s.id === b.active),
+      );
+      b.scenarios.forEach(verifyScenario);
+      book = b;
+    } else {
+      const s = book.scenarios[0];
+      let found = false;
+      for (let k = 0; k < localStorage.length; k++) {
+        const name = localStorage.key(k),
+          m = name?.match(/^verlofSimulator_(\d{4})_(PC200|PC306)$/);
+        if (!m || m[2] !== pc || !validYear(m[1])) continue;
+        try {
+          legacy(localStorage.getItem(name), +m[1], pc, s);
+          found = true;
+        } catch {
+          s.notes.push(
+            m[1] +
+              ' · Oude gegevens konden niet volledig worden gelezen. De oorspronkelijke gegevens zijn behouden.',
+          );
+        }
+      }
+      if (found)
+        s.notes.push(
+          'Oud plan ingelezen. Controleer je tellers en gemeenschapsdag. Halve dagen zonder dagdeel staan op voormiddag. De oorspronkelijke gegevens blijven bewaard.',
+        );
+    }
+  } catch (e) {
+    damaged = snapshot !== null;
+    unsafe = damaged
+      ? 'De opgeslagen versie kon niet veilig worden geopend. Ze blijft onaangeroerd.'
+      : 'Lokale opslag is niet toegankelijk.';
+  }
+  active();
+}
+function save() {
+  try {
+    if (damaged) {
+      unsaved = true;
+      return;
+    }
+    if (localStorage.getItem(key(pc)) !== snapshot) {
+      stale = true;
+      unsaved = true;
+      return;
+    }
+    const txt = JSON.stringify(book);
+    localStorage.setItem(key(pc), txt);
+    snapshot = txt;
+    unsafe = '';
+    unsaved = false;
+    stale = false;
+    try {
+      localStorage.setItem(RECENT, JSON.stringify({ pc, year }));
+    } catch {}
+  } catch {
+    unsaved = true;
+    unsafe = 'Opslaan lukt niet. Je wijzigingen blijven voorlopig alleen in dit venster.';
+  }
+}
+function changeProfileNext(next) {
+  if (unsaved || stale) pendingProfiles.set(pc, { book, snapshot, unsafe, stale, unsaved, damaged, undo });
+  load(next);
+  mode = 'view';
+  pin = '';
+  if (!unsaved && !stale && !unsafe) save();
+  render();
+}
+function storageStatus() {
+  $('saveState').innerHTML =
+    `<span class="dot"></span> ${unsafe || unsaved || stale ? 'Niet opgeslagen' : snapshot ? 'Lokaal bewaard' : 'Lokale planning'}`;
+  $('storage').innerHTML =
+    unsafe || unsaved || stale
+      ? `<div class="msg">${stale ? 'Een ander tabblad heeft dit profiel gewijzigd. Bewaar je eigen back-up vóór je herlaadt.' : esc(unsafe || 'Niet opgeslagen. Controleer de beschikbare opslagruimte.')} ${btn('backup', 'Back-up', 'sm')} ${stale ? btn('reload', 'Herlaad profiel', 'sm') : damaged ? '' : btn('retry', 'Opnieuw proberen', 'sm')}${damaged ? btn('original', 'Origineel bewaren', 'sm') : ''}</div>`
+      : '';
+  for (const [profile, entry] of pendingProfiles)
+    if (entry.unsaved)
+      $('storage').insertAdjacentHTML(
+        'beforeend',
+        msg(
+          'Ook in ' +
+            profile +
+            ' staan niet-opgeslagen wijzigingen. ' +
+            btn('openProfile', 'Terug naar ' + profile, 'sm', profile),
+        ),
+      );
+}
+function commit(s, msg, focusDate = '') {
+  undo = { s: S, year, profile: pc };
+  book.scenarios[book.scenarios.findIndex((x) => x.id === S.id)] = s;
+  if (focusDate) year = yr(focusDate);
+  finish(msg, focusDate);
+}
+function finish(msg, d = '') {
+  closeModal();
+  pin = d;
+  active();
+  save();
+  render();
+  if (d) focusDay(d);
+  toast(msg);
+}
+window.addEventListener('storage', (e) => {
+  for (const [profile, entry] of pendingProfiles)
+    if ((e.key === key(profile) || e.key === null) && e.newValue !== entry.snapshot) entry.stale = true;
+  if ((e.key === key(pc) || e.key === null) && e.newValue !== snapshot) {
+    stale = true;
+    storageStatus();
+  }
+});
+window.addEventListener('beforeunload', (e) => {
+  if (dirty || unsaved || [...pendingProfiles.values()].some((p) => p.unsaved)) {
+    e.preventDefault();
+    e.returnValue = '';
+  }
+});
+
+// Kleine gedeelde bedieningselementen. Geen externe bibliotheken of netwerkverzoeken.
+const icons = {
+  calendar:
+    'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  x: 'M6 6l12 12M18 6 6 18',
+  down: 'm6 9 6 6 6-6',
+  up: 'm6 15 6-6 6 6',
+  sliders: 'M3 7h3m5 0h10M3 17h10m5 0h3M6 5h5v4H6zm7 10h5v4h-5z',
+  edit: 'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4',
+  trash: 'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7',
+  compare: 'M3 20V9h4v11zM10 20V4h4v16zM17 20v-8h4v8z',
+  moon: 'M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z',
+  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1m0-14-1 1M6 18l-1 1',
+  undo: 'M9 4 3 10l6 6M3 10h11q7 0 7 6t-7 5',
+  file: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  layers: 'm3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',
+  arrow: 'M4 12h16m-6-6 6 6-6 6',
+  prev: 'm15 6-6 6 6 6',
+  next: 'm9 6 6 6-6 6',
+  check: 'm5 13 4 4L19 7',
+  copy: 'M8 8h12v13H8zM4 16V4h11',
+  leaf: 'M21 3C4 3 3 11 6 17c7 5 15-1 15-14ZM3 21l12-12',
+};
+const ic = (name) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
+const btn = (a, t, cls = '', v = '', label = '') =>
+  `<button type="button" class="${cls}" data-a="${a}" data-v="${esc(v)}" ${label ? `aria-label="${esc(label)}" title="${esc(label)}"` : ''}>${t}</button>`;
+const opt = (o, x) =>
+  Object.entries(o)
+    .map(
+      ([v, n]) => `<option value="${esc(v)}" ${String(v) === String(x) ? 'selected' : ''}>${esc(n)}</option>`,
+    )
+    .join('');
+const field = (label, inside, h = '') =>
+  `<label class="field"><span>${label}</span>${inside}${h ? '<small>' + esc(h) + '</small>' : ''}</label>`;
+const input = (id, label, v = '', type = 'text', extra = '', hint = '') =>
+  field(label, `<input id="${id}" type="${type}" value="${esc(v)}" ${extra}>`, hint);
+const timing = (id, label, v = '', hint = '') =>
+  input(
+    id,
+    label,
+    v,
+    'text',
+    'inputmode="decimal" autocomplete="off" placeholder="0:00" maxlength="9"',
+    hint,
+  );
+const dateField = (id, label, v = '') => input(id, label, v, 'date', 'min="1901-01-01" max="2198-12-31"');
+const select = (id, label, o, v) => field(label, `<select id="${id}">${opt(o, v)}</select>`);
+const check = (id, t, v) =>
+  `<label class="check"><input id="${id}" type="checkbox" ${v ? 'checked' : ''}>${esc(t)}</label>`;
+const grid = (body, n = 2) => `<div class="fields" style="--cols:${n}">${body}</div>`;
+const msg = (s, c = '') => (s ? `<div class="msg ${c}">${s}</div>` : '');
+const small = (s) => `<p class="help">${s}</p>`;
+const swatch = (c) => `<i class="swatch" style="background:${c}"></i>`;
+const titleWithColor = (t) => `<span class="labelLine">${swatch(ABS[t][1])}${kind(t)}</span>`;
+const source = (t, label = 'Bron en voorwaarden') =>
+  LINKS[t] ? `<a href="${esc(LINKS[t])}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : '';
+const table = (heads, rows) =>
+  `<div class="scroll"><table class="data"><thead><tr>${heads.map((h) => '<th scope="col">' + h + '</th>').join('')}</tr></thead><tbody>${rows.map((r) => '<tr>' + r.map((v, i) => `<td${i ? ' class="num"' : ''}>${v}</td>`).join('') + '</tr>').join('')}</tbody></table></div>`;
+const values = (n, v) => Array.from({ length: n }, (_, i) => v(i)).join('');
+const labelOf = (b) => b.name + (b.carry ? ' · t/m ' + pretty(b.end) : '');
+const v = (id) => $(id)?.value ?? '';
+function toast(s) {
+  clearTimeout(expireToast);
+  $('live').innerHTML = esc(s) + (undo ? btn('undo', 'Ongedaan maken', 'sm') : '');
+  expireToast = setTimeout(() => $('live').replaceChildren(), 4200);
+}
+function theme() {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  $('theme').innerHTML = ic(dark ? 'sun' : 'moon');
+  $('theme').setAttribute('aria-label', dark ? 'Lichte modus' : 'Donkere modus');
+  $('theme').title = $('theme').getAttribute('aria-label');
+}
+function render() {
+  $('pc').value = pc;
+  let ys = new Set([
+    ...Array.from({ length: 9 }, (_, i) => CY - 3 + i),
+    year,
+    ...book.scenarios.flatMap(involved),
+  ]);
+  $('year').innerHTML = opt(Object.fromEntries([...ys].map((y) => [y, y])), year);
+  $('scenario').innerHTML = opt(Object.fromEntries(book.scenarios.map((s) => [s.id, s.name])), S.id);
+  $('undo').disabled = !undo;
+  $('settings').innerHTML = ic('sliders') + (A.ready ? 'Bewerk tellers' : 'Tellers instellen');
+  const t = C.totals,
+    stat = (icon, name, count, unit, detail) =>
+      `<div class="stat"><div class="key">${ic(icon)}${name}</div><div class="value">${count} <span>${unit}</span></div><div class="sub">${detail}</div></div>`;
+  $('stats').innerHTML =
+    stat(
+      'clock',
+      'Betaald over',
+      time(t.balance - t.expired),
+      'uur',
+      num((t.balance - t.expired) / A.standard) + ' standaarddagen',
+    ) +
+    stat('calendar', 'Betaald gepland', time(t.paid), 'uur', num(t.paidDays) + ' dagequivalenten') +
+    stat(
+      'layers',
+      'Overdracht over',
+      time(t.leftCarry - t.expired),
+      'uur',
+      num((t.leftCarry - t.expired) / A.standard) + ' d · in betaald saldo',
+    ) +
+    stat('leaf', 'Volledig vrij', t.free, 'dagen', 'Incl. rust- en feestdagen');
+  let warnings = [];
+  if (!A.ready)
+    warnings.push(
+      msg(
+        'Vul je beginsaldi in via <b>Tellers instellen</b>. Andere afwezigheden kun je al plannen.',
+        'info',
+      ),
+    );
+  if (C.cal.coincide)
+    warnings.push(msg('Op 1 mei vallen twee feestdagen samen. Controleer de afgesproken vervanging bij HR.'));
+  if (S.notes.length)
+    warnings.push(msg(S.notes.map(esc).join('<br>') + ' ' + btn('dismiss', 'Begrepen', 'sm')));
+  for (const b of C.bag.ordered.filter((b) => b.carry && remain(b) > 0)) {
+    const ref = maxd(first(year), mind(last(year), today()));
+    if (b.end <= plus(ref, 30))
+      warnings.push(
+        msg(
+          esc(b.name) +
+            ' · ' +
+            time(remain(b)) +
+            ' uur (' +
+            num(remain(b) / A.standard) +
+            ' d) ' +
+            (ref > b.end ? 'vervallen op ' : 'nog te plannen t/m ') +
+            pretty(b.end) +
+            '.',
+        ),
+      );
+  }
+  $('notices').innerHTML = warnings.join('');
+  $('yearTitle').textContent = 'Jaaroverzicht ' + year;
+  $('months').innerHTML = opt(
+    Object.fromEntries(Array.from({ length: 31 }, (_, i) => [i + 1, 'Dag ' + (i + 1)])),
+    1,
+  );
+  renderModes();
+  renderTable();
+  overview();
+  storageStatus();
+}
+function renderModes() {
+  $('modes').innerHTML = Object.entries({ view: 'Details', full: 'Hele dag', am: 'VM', pm: 'NM' })
+    .map(
+      ([k, t]) =>
+        `<button data-a="mode" data-v="${k}" aria-pressed="${mode === k}" title="${k === 'view' ? 'Bekijk of bewerk een dag' : 'Snel plannen · ' + PART[k]}">${t}</button>`,
+    )
+    .join('');
+}
+function debitText(i, c = C) {
+  return i.slices.map((a) => time(a.min) + ' ' + labelOf(c.bag.all[a.id])).join(' + ');
+}
+function summary(day, c = C) {
+  let list = day.items.map(
+    (i) =>
+      slotLabel(i, day.m) +
+      ' · ' +
+      (i.type === 'paid' ? debitText(i, c) : time(i.to - i.from) + ' ' + kind(i.type)),
+  );
+  return [
+    day.h || (!day.m ? (day.w >= 5 ? 'Weekend' : 'Roostervrij') : ''),
+    ...list,
+    ...day.traces.map((t) => kind(t) + ' (geen aftrek)'),
+    day.m ? time(day.free) + ' te werken' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+function setHint(d = pin) {
+  const day = C.map[d];
+  $('hint').innerHTML = day
+    ? `<b>${long(d)}</b> · ${esc(summary(day))}`
+    : mode === 'view'
+      ? 'Kies een datum voor details en planning. Gebruik de pijltjestoetsen om te navigeren.'
+      : 'Snel plannen · ' +
+        PART[mode] +
+        ' met automatische tellerkeuze. Kies Details om een teller te kiezen.';
+}
+function focusDay(d, focus = true) {
+  const b = $('d' + d);
+  if (!b) return;
+  $('calendar').querySelector('[tabindex="0"]')?.setAttribute('tabindex', '-1');
+  b.tabIndex = 0;
+  if (focus) {
+    b.focus({ preventScroll: true });
+    b.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+}
+function renderTable() {
+  let firstFocus = C.map[pin] ? pin : year === CY ? today() : first(year),
+    usedTypes = new Set();
+  let html =
+    '<thead><tr><th scope="col">Maand</th>' +
+    values(31, (i) => '<th scope="col">' + (i + 1) + '</th>') +
+    '</tr></thead><tbody>';
+  for (let m = 1; m <= 12; m++) {
+    html += '<tr><th scope="row">' + months[m - 1] + '</th>';
+    for (let n = 1; n <= 31; n++) {
+      const d = iso(year, m, n),
+        day = C.map[d];
+      if (!day) {
+        html += '<td></td>';
+        continue;
+      }
+      let css = ['day'],
+        flag = '',
+        paint = [],
+        style = '';
+      if (!day.m) css.push(day.h ? (d === C.cal.regional ? 'reg' : 'hol') : 'off');
+      if (day.h) flag = '•';
+      if (!day.m && !day.h && day.w < 5) flag = '–';
+      if (day.traces.length) {
+        css.push('cont');
+        style += '--trace:' + ABS[day.traces[0]][1] + ';';
+        day.traces.forEach((t) => usedTypes.add(t));
+      }
+      for (const i of day.items) {
+        if (i.type === 'paid')
+          paint.push(...i.slices.map((x) => (C.bag.all[x.id].carry ? 'var(--carry)' : 'var(--paid)')));
+        else {
+          paint.push(ABS[i.type][1]);
+          usedTypes.add(i.type);
+        }
+      }
+      if (paint.length) {
+        css.push('abs');
+        flag = paint.length > 1 ? '+' : paint[0] === 'var(--carry)' ? 'O' : '✓';
+        style += '--paint:' + paint[0] + ';--c1:' + paint[0] + ';--c2:' + paint.at(-1) + ';';
+        if (day.free) {
+          css.push('partial');
+          if (day.items[0].from >= mid(day.m)) css.push('pm');
+          flag =
+            paint.length > 1 ? '+' : day.free === mid(day.m) || day.free === day.m - mid(day.m) ? '½' : '◷';
+        }
+      }
+      if (d === today()) css.push('today');
+      if (pin === d) css.push('pinned');
+      const label = esc(long(d) + ' · ' + summary(day));
+      html += `<td><button class="${css.join(' ')}" style="${style}" type="button" data-date="${d}" id="d${d}" tabindex="${d === firstFocus ? 0 : -1}" aria-label="${label}" title="${label}"><span>${n}</span>${flag ? '<i aria-hidden="true" class="flag">' + flag + '</i>' : ''}${paint.length > 1 ? '<i class="partMark"></i>' : ''}</button></td>`;
+    }
+    html += '</tr>';
+  }
+  $('calendar').innerHTML = html + '</tbody>';
+  const labels = [
+    ['var(--paper)', 'Werkdag'],
+    ['var(--weekend)', 'Weekend / roostervrij'],
+    ['var(--holiday)', 'Feestdag'],
+    ...(C.cal.regional ? [['var(--reg)', 'Gemeenschapsdag']] : []),
+    ['var(--paid)', 'Betaald'],
+    ...(A.carry.length ? [['var(--carry)', 'O · Overgedragen']] : []),
+    ...[...usedTypes].map((t) => [ABS[t][1], kind(t)]),
+  ];
+  $('legend').innerHTML =
+    labels.map(([c, n]) => `<span>${swatch(c)}${n}</span>`).join('') +
+    '<span><i class="swatch half"></i>Gedeeltelijk</span><span>+ Gecombineerd</span>';
+  setHint();
+}
+function listEvents(all = false) {
+  return S.events
+    .filter((e) => all || C.byEvent[e.id])
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .map((e) => {
+      const ct = all ? counts.ev[e.id] : C.byEvent[e.id],
+        a = advice(e, S, counts);
+      return `<div class="activity"><div class="split"><b>${titleWithColor(e.type)}</b><div class="row">${btn('event', ic('edit'), 'sm', e.id, 'Bewerk ' + kind(e.type))}${btn('removeEvent', ic('trash'), 'sm danger', e.id, 'Verwijder ' + kind(e.type))}</div></div>${small(spanText(e) + (e.dates?.length > 1 ? ' · ' + e.dates.length + ' losse datums' : '') + (interruption(e.type) ? ' · ' + FORMS[e.form] : '') + ' · ' + time(ct.min) + ' uur' + (!all && C.byEvent[e.id] ? ' in ' + year : ''))}${e.type === 'birth' || e.type === 'study' ? small(esc(a.info[0])) : ''}${e.skip?.length ? small('Overgeslagen · ' + e.skip.map(pretty).join(', ')) : ''}${!ct.min ? msg('Geen werkuren op deze datums. Controleer het rooster of de geselecteerde dagen.') : ''}${a.warnings.length ? msg(esc(a.warnings.join(' '))) : ''}</div>`;
+    })
+    .join('');
+}
+function overview() {
+  const t = C.totals,
+    rows = Object.values(C.bag.all).map((b) => [
+      esc(b.name) +
+        (b.carry
+          ? '<small>t/m ' + pretty(b.end) + ' · ' + num(remain(b) / A.standard) + ' d ongepland</small>'
+          : ''),
+      time(b.amount),
+      time(b.used),
+      time(remain(b)),
+    ]);
+  rows.push([
+    '<b>Totaal incl. overdracht</b>',
+    time(t.initial),
+    time(t.paid),
+    '<b>' + time(t.balance) + '</b>',
+  ]);
+  const general = [
+    ['Kalenderdagen', t.calendar],
+    ['Weekenddagen', t.weekends],
+    ['Feest- en vervangingsdagen', t.holidays],
+    ['Werkdagen volgens rooster¹', t.work],
+    ['Met afwezigheid', t.absent],
+    ['Deels gewerkt', t.partial],
+    ['Met prestaties', t.worked],
+    ['Zonder prestaties', t.free],
+    ['Te werken uren', time(t.workMin)],
+  ];
+  const alt = Object.entries(C.alt).map(([k, o]) => [
+    titleWithColor(k),
+    o.dates.size,
+    num(o.days),
+    time(o.min),
+  ]);
+  $('below').innerHTML =
+    `<section class="block"><div class="split"><h2>Betaald verlof</h2>${btn('settings', ic('sliders') + ' Bewerk tellers', 'sm')}</div>${table(['Teller', 'Begin', 'Gepland', 'Over'], rows)}${small('Uren in H:MM · Standaarddag ' + time(A.standard) + ' uur. Overdracht is inbegrepen in het totaal.' + (t.expired ? ' Waarvan ' + time(t.expired) + ' uur verstreken en niet meer beschikbaar.' : ''))}${A.carry.length ? small('Overgedragen · ' + time(t.transferred) + ' uur bij de start, ' + time(t.carry) + ' gepland en ' + time(t.leftCarry) + ' niet ingepland. Daarvan is ' + time(t.leftCarry - t.expired) + ' uur nog geldig.') : ''}${C.cal.pending.length ? msg('Controleer de vervanging van ' + C.cal.pending.map(short).join(', ') + '. ' + btn('holidays', 'Feestdagen instellen', 'sm')) : ''}
+ <details><summary>Geplande betaalde dagen (${new Set(A.paid.map((a) => a.date)).size})</summary>${
+   A.paid.length
+     ? A.paid
+         .slice()
+         .sort((a, b) => a.date.localeCompare(b.date))
+         .map(
+           (a) =>
+             `<div class="activity split"><span>${pretty(a.date)} · ${esc(debitText(a))}</span>${btn('date', 'Bewerk', 'sm', a.date)}</div>`,
+         )
+         .join('')
+     : small('Selecteer een werkdag in de kalender.')
+ }</details></section>
+ <section class="block"><h2>Jaar in cijfers</h2><div class="counts">${general.map(([n, x]) => `<div><strong>${x}</strong><span>${n}</span></div>`).join('')}</div>${small('¹ Na aftrek van ' + t.weekHolidays + ' feestdag(en) op een werkdag. Weekends en feestdagen kunnen samenvallen. Elke datum telt maar één keer mee bij volledig vrij.')}<hr><div class="split"><h2>Andere afwezigheden</h2>${btn('alt', ic('plus') + ' Toevoegen', 'sm')}</div>${alt.length ? table(['Regeling', 'Datums', 'Dag-eq.', 'Uren'], alt) + small('Een dag-equivalent is het afwezige deel van de werkdag. Het is geen berekening van wettelijke maanden.') + listEvents() : small('Voeg een dag, periode of terugkerende onderbreking toe. Je gewone verlofsaldo blijft behouden.')}${
+   Object.keys(S.schools).length
+     ? table(
+         ['Schooljaar', 'Saldo', 'Gepland', 'Over'],
+         Object.entries(S.schools).map(([y, n]) => [
+           schoolName(y),
+           time(n),
+           time(counts.school[y] || 0),
+           time(n - (counts.school[y] || 0)),
+         ]),
+       )
+     : ''
+ }</section>`;
+}
+
+// Dialoogvensters werken met een concept. Alleen bevestigde wijzigingen gaan naar de opslag.
+const dialog = $('modal');
+let accept = null,
+  onInput = null,
+  onChange = null,
+  previousFocus = null,
+  formState = null,
+  readyAction = null;
+function problem(s = '') {
+  $('problem').textContent = s;
+}
+function show(title, html, go = '', handler = null, cls = '', extra = '') {
+  const opened = dialog.open;
+  if (!opened) previousFocus = document.activeElement;
+  dirty = false;
+  accept = handler;
+  onInput = null;
+  onChange = null;
+  readyAction = null;
+  problem();
+  dialog.className = cls;
+  $('title').textContent = title;
+  $('content').innerHTML = html;
+  $('content').scrollTop = 0;
+  $('foot').innerHTML =
+    extra +
+    btn('close', go ? 'Annuleren' : 'Sluiten', 'plain') +
+    (go ? `<button type="submit" class="primary" id="submit">${go}</button>` : '');
+  if (!opened) dialog.showModal();
+  else $('close').focus({ preventScroll: true });
+}
+function closeModal() {
+  dirty = false;
+  onInput = null;
+  onChange = null;
+  accept = null;
+  if (dialog.open) {
+    dialog.close();
+    if (previousFocus?.isConnected) previousFocus.focus({ preventScroll: true });
+  }
+}
+function canLeave() {
+  return !dirty || confirm('Je hebt nog wijzigingen. Sluiten zonder op te slaan?');
+}
+function tryClose() {
+  if (canLeave()) closeModal();
+}
+dialog.addEventListener('cancel', (e) => {
+  e.preventDefault();
+  tryClose();
+});
+$('form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  problem();
+  try {
+    accept?.();
+  } catch (err) {
+    problem(err.message);
+  }
+});
+$('form').addEventListener('input', (e) => {
+  dirty = true;
+  problem();
+  e.target.removeAttribute('aria-invalid');
+  try {
+    onInput?.(e.target);
+  } catch (err) {
+    problem(err.message);
+  }
+});
+$('form').addEventListener('change', (e) => {
+  try {
+    onChange?.(e.target);
+  } catch (err) {
+    problem(err.message);
+  }
+});
+$('form').addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (el.tagName === 'INPUT' && el.type === 'text' && el.value === '0:00') el.select();
+});
+function readTime(id, blank = true) {
+  const m = parseTime(v(id), blank);
+  if (!int(m)) {
+    const el = $(id);
+    el.setAttribute('aria-invalid', 'true');
+    el.closest('details')?.setAttribute('open', '');
+    el.focus();
+    fail(
+      'Ongeldige duur bij ' +
+        el.closest('label').querySelector('span').textContent +
+        '. Gebruik H:MM, bijvoorbeeld 7:36 of 152:00.',
+    );
+  }
+  return m;
+}
+function editSettings(tab = '') {
+  formState = clone(A);
+  const p = formState;
+  const normal = Object.entries(BASIC)
+    .map(
+      ([k, label]) =>
+        `<div id="box-${k}">${timing('bal-' + k, label, time(p.initial[k]))}<small id="eq-${k}"></small></div>`,
+    )
+    .join('');
+  show(
+    'Verloftellers · ' + year,
+    `<p class="sub">${pc === 'PC200' ? 'Holding · PC 200' : 'Verzekeren · PC 306'} · ${esc(S.name)}. Vul je beginsaldi voor het hele jaar in. Trek de geplande dagen niet zelf af.</p>
+ <h3>Betaalde uren</h3>${small('Gebruik uren en minuten, bv. 7:36 of 7,36. Een heel getal betekent uren. Leeg is nul.')}
+ ${grid(normal, 4)}<div class="tile split"><b id="balanceTotal"></b><span id="stdPreview" class="sub"></span></div>
+ <div class="split"><h3>Overgedragen verlof</h3>${btn('addCarry', ic('plus') + ' Saldo toevoegen', 'sm')}</div>
+ ${small('Niet elk type verlof mag je overdragen. Vraag HR naar je recht en de uiterste datum. Die datum telt mee en geldt per saldo.')}
+ <div id="carryRows"></div>
+ <details id="workSetting"><summary>Werkrooster &amp; standaarddag</summary>
+ ${grid(timing('standard', 'Eén standaarddag', time(p.standard), 'Voor aantallen in dagen') + `<div class="row">${btn('weekdays', 'Vul ma–vr in', 'sm')}</div>`)}
+ <div class="week">${values(7, (i) => timing('weekday' + i, days[i].slice(0, 2).toUpperCase(), time(p.week[i])))}</div>
+ ${small('Zet niet-gewerkte dagen op 0:00. Een dagdeel is de helft van de geplande werkduur. Controleer het voorgestelde rooster met HR. Wijzigingen gelden voor dit hele kalenderjaar.')}<div id="weekTotal"></div>
+ </details>
+ <details id="holidaySetting" ${tab ? 'open' : ''}><summary>Feestdagen &amp; vervangingen</summary>
+ ${grid(select('region', 'Gemeenschapsdag', REG, p.region) + `<div id="customRegion">${dateField('regionalDay', 'Vaste datum', p.regionalDay)}</div>`)}
+ ${small('Kies voor elke feestdag op een roostervrije dag de afgesproken regeling. Vul hierboven alleen de uren van vrij te plannen vervangingen in. Een vaste datum is al vrij. Controleer deeltijdse roosters en afspraken met HR.')}
+ <div id="repRows"></div>${small(source('holidays', 'FOD Werkgelegenheid') + ' · ' + source('regional', 'PC 306'))}
+ </details>
+ <details><summary>Volgorde &amp; gebruik van tellers</summary>
+ ${small('Deze volgorde is je voorkeur voor nieuwe boekingen. Reeds geplande dagen houden hun oorspronkelijke teller.')}
+ <div id="rank"></div>
+ ${check('split', 'Combineer verschillende tellers als één saldo niet volstaat', p.split)}
+ ${check('quarter', 'ADV pas beschikbaar vanaf het bijbehorende kwartaal', p.quarter)}
+ ${small('Standaard zijn alle ADV-uren vanaf januari beschikbaar t/m december. Controleer je afspraken. Combinaties en halve wettelijke dagen zijn niet altijd toegestaan. ' + source('paid'))}</details>`,
+    'Tellers opslaan',
+    saveSettings,
+    'wide',
+  );
+  drawCarry();
+  rank();
+  replaceRows();
+  balanceHint();
+  onInput = (el) => {
+    if (
+      el.id.startsWith('bal-') ||
+      el.id === 'standard' ||
+      el.id.startsWith('weekday') ||
+      el.closest('#carryRows')
+    )
+      balanceHint();
+  };
+  onChange = (el) => {
+    if (
+      el.id === 'region' ||
+      el.id === 'regionalDay' ||
+      el.id.startsWith('weekday') ||
+      el.id.startsWith('remode')
+    ) {
+      collectReplacements();
+      replaceRows();
+      balanceHint();
+    }
+    if (el.classList.contains('unit')) {
+      const f = el.closest('.tile').querySelector('.amount'),
+        std = parseTime(v('standard'));
+      let n = el.value === 'days' ? parseTime(f.value) / std : Math.round(dec(f.value) * std);
+      f.value =
+        f.value && std && Number.isFinite(n)
+          ? el.value === 'days'
+            ? String(Math.round(n * 1000) / 1000).replace('.', ',')
+            : time(n)
+          : '';
+      f.placeholder = el.value === 'days' ? '2,5' : '7:36';
+      balanceHint();
+    }
+  };
+  if (tab) $('holidaySetting').scrollIntoView({ block: 'start' });
+}
+function balanceHint() {
+  const base = parseTime(v('standard')),
+    week = sum(Array.from({ length: 7 }, (_, i) => parseTime(v('weekday' + i))));
+  let total = 0;
+  for (const k of Object.keys(BASIC)) {
+    const show = k !== 'reg' || v('region') === 'credit';
+    $('box-' + k).hidden = !show;
+    const n = parseTime(v('bal-' + k));
+    if (show) total += n;
+    $('eq-' + k).textContent = !int(n) ? 'Gebruik H:MM' : base ? num(n / base) + ' d' : '';
+  }
+  for (const r of $('carryRows').children) {
+    const val = r.querySelector('.amount').value;
+    total += r.querySelector('.unit').value === 'days' ? Math.round(dec(val) * base) : parseTime(val);
+  }
+  $('balanceTotal').textContent =
+    Number.isFinite(total) && base
+      ? 'Totaal ' + time(total) + ' uur · ' + num(total / base) + ' d'
+      : 'Controleer de ingevoerde duur';
+  $('stdPreview').textContent = base ? 'Standaarddag ' + time(base) : 'Kies een standaarddag';
+  for (const r of $('carryRows').children) {
+    const val = r.querySelector('.amount').value,
+      units = r.querySelector('.unit').value;
+    const n = units === 'days' ? Math.round(dec(val) * base) : parseTime(val);
+    r.querySelector('.carryEq').textContent =
+      base && int(n) && n ? time(n) + ' uur · ' + num(n / base) + ' standaarddagen' : '';
+  }
+  $('weekTotal').textContent = int(week) ? 'Per week · ' + time(week) + ' uur' : 'Controleer je weekrooster.';
+}
+function carryRow(c) {
+  const unit = c.unit || 'hours',
+    value = c.value ?? (c.min ? time(c.min) : '');
+  return `<div class="tile" data-cid="${esc(c.id)}"><div class="split"><b>Overdracht <span class="sub carryEq"></span></b>${btn('delCarry', ic('trash') + ' Verwijder', 'sm danger', c.id)}</div>${grid(
+    field('Type', `<select class="ctype">${opt(CARRY, c.type)}</select>`) +
+      field(
+        'Jaar van oorsprong',
+        `<input type="number" class="origin" min="1901" max="${year - 1}" value="${esc(c.origin)}">`,
+      ) +
+      field(
+        'Uiterste opnamedatum',
+        `<input type="date" class="expiry" min="${first(year)}" value="${esc(c.end)}">`,
+      ) +
+      field(
+        'Eenheid',
+        `<select class="unit">${opt({ hours: 'Uren (H:MM)', days: 'Standaarddagen' }, unit)}</select>`,
+      ) +
+      field(
+        'Aantal',
+        `<input class="amount" inputmode="decimal" value="${esc(value)}" placeholder="${unit === 'hours' ? '7:36' : '2,5'}">`,
+      ) +
+      field('Opmerking (optioneel)', `<input class="note" maxlength="160" value="${esc(c.note)}">`),
+    3,
+  )}</div>`;
+}
+function drawCarry() {
+  $('carryRows').innerHTML = formState.carry.map(carryRow).join('');
+}
+function collectCarry(p) {
+  return [...$('carryRows').children].map((r) => {
+    const get = (k) => r.querySelector('.' + k).value.trim(),
+      unit = get('unit'),
+      value = get('amount'),
+      days = dec(value);
+    let min = unit === 'hours' ? parseTime(value, false) : Math.round(days * p.standard);
+    guard(
+      (unit === 'hours' || /^\d+(?:[,.]\d{1,3})?$/.test(value)) && int(min) && min > 0,
+      'Vul per overdracht een positief aantal uren of dagen in.',
+    );
+    const origin = +get('origin'),
+      end = get('expiry');
+    guard(
+      validYear(origin) && origin < year && valid(end) && end >= first(year),
+      'Vul per overdracht een eerder jaar en een geldige uiterste opnamedatum in.',
+    );
+    return { id: r.dataset.cid, type: get('ctype'), origin, end, unit, value, min, note: get('note') };
+  });
+}
+function rank() {
+  const a = formState.order;
+  $('rank').innerHTML = a
+    .map(
+      (id, i) =>
+        `<div class="rank"><span>${i + 1}. ${PRIOR[id]}</span><div class="row">${i ? btn('raise', ic('up'), 'sm', id, 'Verplaats omhoog · ' + PRIOR[id]) : ''}${i < a.length - 1 ? btn('lower', ic('down'), 'sm', id, 'Verplaats omlaag · ' + PRIOR[id]) : ''}</div></div>`,
+    )
+    .join('');
+}
+function collectReplacements() {
+  const p = formState;
+  for (const e of $('repRows').querySelectorAll('select')) {
+    const d = e.dataset.day;
+    p.replace[d] = e.value === 'fixed' ? v('repl' + d) || 'fixed' : e.value;
+  }
+}
+function replaceRows() {
+  const p = formState;
+  p.region = v('region');
+  p.regionalDay = v('regionalDay');
+  $('customRegion').hidden = p.region !== 'fixed';
+  const w = Array.from({ length: 7 }, (_, i) => parseTime(v('weekday' + i)) || 0);
+  const h = holidays(year, { ...p, week: w });
+  $('repRows').innerHTML = Object.keys(h.marked)
+    .sort()
+    .filter((d) => !w[wd(d)])
+    .map((d) => {
+      const r = p.replace[d] || '',
+        isFixed = r === 'fixed' || valid(r);
+      return grid(
+        field(
+          short(d) + ' · ' + esc(h.marked[d]),
+          `<select id="remode${d}" data-day="${d}">${opt({ '': 'Nog te controleren', fixed: 'Vaste vervangingsdag', flex: 'Vrij te kiezen / zelf verrekend' }, isFixed ? 'fixed' : r)}</select>`,
+        ) + (isFixed ? dateField('repl' + d, 'Vervangingsdatum', valid(r) ? r : '') : ''),
+      );
+    })
+    .join('');
+}
+function saveSettings() {
+  const p = clone(formState);
+  p.standard = readTime('standard', false);
+  p.week = p.week.map((_, i) => readTime('weekday' + i));
+  p.region = v('region');
+  p.regionalDay = v('regionalDay');
+  p.quarter = $('quarter').checked;
+  p.split = $('split').checked;
+  for (const k of Object.keys(BASIC))
+    p.initial[k] = k === 'reg' && p.region !== 'credit' ? 0 : readTime('bal-' + k);
+  p.carry = collectCarry(p);
+  collectReplacements();
+  p.replace = {};
+  let marked = holidays(year, p).marked;
+  for (let d of Object.keys(marked))
+    if (!p.week[wd(d)] && formState.replace[d]) p.replace[d] = formState.replace[d];
+  validateYear(p, year);
+  const affected = Object.keys(marked).filter((d) => !p.week[wd(d)]);
+  if (p.initial.rep && affected.length && affected.every((d) => valid(p.replace[d])))
+    fail(
+      'Alle vervangingen zijn vastgelegd. Zet de vrij te plannen vervangingsuren op nul om dubbeltelling te voorkomen.',
+    );
+  p.ready = true;
+  const s = clone(S);
+  s.years[year] = p;
+  let changed = [],
+    fixed = holidays(year, p).fixed;
+  for (const a of p.paid) {
+    const m = p.week[wd(a.date)];
+    if (fixed[a.date] || !m)
+      fail(pretty(a.date) + ' wordt roostervrij. Verplaats of verwijder die geplande verlofdag eerst.');
+    if (m !== A.week[wd(a.date)]) {
+      if (!own(PART, a.part)) fail('Controleer eerst de gedeeltelijke boeking op ' + pretty(a.date) + '.');
+      const [u, w] = slot(m, a.part);
+      a.from = u;
+      a.to = w;
+    }
+  }
+  const bag = sources(p, year),
+    pending = [];
+  for (const a of p.paid) {
+    if (
+      sum(a.slices, (i) => i.min) !== a.to - a.from ||
+      a.slices.some((i) => !openAt(bag.all[i.id], a.date) || remain(bag.all[i.id]) < i.min)
+    ) {
+      pending.push(a);
+      continue;
+    }
+    for (const i of a.slices) bag.all[i.id].used += i.min;
+  }
+  for (const a of pending.sort((x, z) => x.date.localeCompare(z.date))) {
+    const result = allocate(bag, a.date, a.to - a.from, 'auto', p.split);
+    guard(
+      !result.left,
+      'Onvoldoende geldig saldo op ' + pretty(a.date) + '. Pas de tellers aan of verwijder eerst de boeking.',
+    );
+    const before = debitText(a);
+    a.slices = result.slices;
+    changed.push(pretty(a.date) + ' · ' + before + ' → ' + debitText(a, { bag }));
+  }
+  const c = calculate(s, year);
+  guard(!c.issues.length, describeIssues(c.issues));
+  if (
+    changed.length &&
+    !confirm(
+      'Door je wijziging worden deze opnames opnieuw verdeeld.\n\n' +
+        changed.slice(0, 12).join('\n') +
+        (changed.length > 12 ? '\nEn nog ' + (changed.length - 12) + ' andere.' : '') +
+        '\n\nDeze verdeling toepassen?',
+    )
+  )
+    return;
+  commit(s, 'Tellers bijgewerkt.');
+}
+
+// Betaald verlof. Eerst alle datums controleren, dan de volledige wijziging opslaan.
+function payment(s, y, start, end, part, sourceId = 'auto', editing = '', skip = false) {
+  guard(
+    validRange(start, end) && inYear(start, y) && inYear(end, y),
+    'Kies een geldige periode binnen ' + y + '.',
+  );
+  const copy = clone(s),
+    p = editable(copy, y),
+    original = p.paid.find((i) => i.id === editing);
+  if (editing) p.paid = p.paid.filter((i) => i.id !== editing);
+  const c = calculate(copy, y),
+    issues = [],
+    newItems = [],
+    warnings = new Set(),
+    excluded = [],
+    closed = [];
+  for (const d of dates(start, end)) {
+    const day = c.map[d];
+    if (!day.m) {
+      closed.push(d);
+      continue;
+    }
+    const free = periodAvailable(day);
+    let [from, to] = slot(day.m, part);
+    if (part === 'keep' && original) {
+      from = original.from;
+      to = original.to;
+    }
+    if (part === 'rest' && free.length === 1) {
+      from = free[0].from;
+      to = free[0].to;
+    }
+    const overlap = day.items.find((a) => hit({ from, to }, a));
+    if (overlap || to <= from) {
+      const t = overlap?.type,
+        who = t === 'paid' ? 'betaald verlof' : kind(t);
+      if (skip && start !== end) {
+        excluded.push(d);
+        continue;
+      }
+      issues.push({
+        d,
+        text:
+          'Deze uren zijn al gepland als ' +
+          who +
+          '. Kies een vrij dagdeel of pas de bestaande planning aan.',
+      });
+      continue;
+    }
+    const past = c.bag.ordered.some((b) => b.carry && b.end < d && remain(b) > 0);
+    if (past)
+      warnings.add(
+        'Een overdracht is op deze datum verstreken en wordt overgeslagen. Kies zo nodig een andere teller.',
+      );
+    const result = allocate(c.bag, d, to - from, sourceId, p.split);
+    if (result.left) {
+      const expired = sourceId !== 'auto' && !openAt(c.bag.all[sourceId], d);
+      const message = expired
+        ? 'Deze teller is niet geldig op deze datum. Kies een andere teller.'
+        : (past ? 'Verstreken overdracht telt niet mee. ' : '') +
+          'Je komt ' +
+          time(result.left) +
+          ' uur tekort voor deze keuze. Kies een andere teller, een kortere periode of een dagdeel.';
+      issues.push({ d, text: message });
+      continue;
+    }
+    if (result.slices.some((i) => i.id === 'stat' && i.min < day.m))
+      warnings.add(
+        'Wettelijke vakantie in dagdelen of in combinatie met een andere teller is aan voorwaarden gebonden. Controleer dit bij HR.',
+      );
+    if (result.slices.some((i) => ['rep', 'reg'].includes(i.id) && i.min < day.m))
+      warnings.add('Controleer of je een deel van een feestdag mag inzetten.');
+    const unit =
+      part === 'keep'
+        ? original.part
+        : part === 'rest'
+          ? from === 0 && to === mid(day.m)
+            ? 'am'
+            : from === mid(day.m) && to === day.m
+              ? 'pm'
+              : 'rest'
+          : part;
+    const item = { id: uid(), date: d, part: unit, from, to, slices: result.slices };
+    p.paid.push(item);
+    newItems.push(item);
+  }
+  guard(!issues.length, describeIssues(issues));
+  guard(newItems.length, 'Er zijn geen vrije werkuren in deze selectie.');
+  return {
+    s: copy,
+    c,
+    newItems,
+    closed,
+    excluded,
+    warnings: [...warnings],
+    amount: sum(newItems, (i) => i.to - i.from),
+  };
+}
+function describeItem(i, d) {
+  const total = time(i.to - i.from) + ' uur',
+    part = slotLabel(i, C.map[d].m);
+  if (i.type === 'paid')
+    return `<div class="tile"><div class="split"><b>Betaald · ${part} · ${total}</b><div class="row">${btn('editPaid', 'Wijzig', 'sm', i.id)}${btn('deletePaid', 'Verwijder', 'sm danger', i.id)}</div></div>${i.slices
+      .map((a) => {
+        const b = C.bag.all[a.id];
+        return small(
+          time(a.min) +
+            ' uur uit ' +
+            esc(labelOf(b)) +
+            ' · nog ' +
+            time(remain(b)) +
+            ' uur' +
+            (b.carry?.note ? ' · ' + esc(b.carry.note) : ''),
+        );
+      })
+      .join('')}</div>`;
+  const e = S.events.find((e) => e.id === i.id);
+  return `<div class="tile"><div class="split"><b>${titleWithColor(i.type)} · ${total}</b>${btn('event', 'Bewerk periode', 'sm', i.id)}</div>${small(part + ' · ' + spanText(e) + (stage(e, d) ? ' · ' + stage(e, d) : '') + (e.type === 'study' ? ' · ' + schoolName(e.school) : ''))}${['birth', 'study'].includes(e.type) ? small(esc(advice(e, S, counts).info[0])) : ''}</div>`;
+}
+function showDay(d, part = '', editing = '', range = false, notice = '') {
+  if (!C.map[d]) return;
+  pin = d;
+  $('calendar').querySelector('.pinned')?.classList.remove('pinned');
+  $('d' + d).classList.add('pinned');
+  setHint(d);
+  const day = C.map[d],
+    a = A.paid.find((i) => i.id === editing),
+    slots = periodAvailable(day);
+  const taken = day.items.map((i) => describeItem(i, d)).join('');
+  let html = `<div class="split"><span class="tag">${esc(day.h || (!day.m ? (day.w >= 5 ? 'Weekend' : 'Roostervrij') : 'Werkdag'))}</span><b>${time(day.m - day.free)} afwezig · ${time(day.free)} te werken</b></div>${day.traces.length ? small(day.traces.map(kind).join(', ') + ' · geen aftrek op deze vrije dag.') : ''}${taken}${msg(esc(notice))}`;
+  if (!day.m && !range) {
+    show(
+      long(d),
+      html + small('Op deze datum zijn geen werkuren gepland. Er gaan geen verlofuren af.'),
+      '',
+      null,
+      'small',
+    );
+    return;
+  }
+  const duration =
+    a?.part === 'rest'
+      ? 'keep'
+      : a?.part || part || (!range && slots.length === 1 && day.free < day.m ? 'rest' : 'full');
+  const existing = a && a.slices.length === 1 ? a.slices[0].id : 'auto';
+  let options = { auto: 'Automatisch · volgens voorkeur' };
+  for (const b of C.bag.ordered) {
+    const n = remain(b) + (a?.slices.find((i) => i.id === b.id)?.min || 0);
+    if (!n && !b.carry) continue;
+    options[b.id] = labelOf(b) + ' · ' + time(n) + (openAt(b, d) ? '' : ' · niet geldig');
+  }
+  const extra = btn('dayAlt', ic('plus') + ' Ander verlof', '', d);
+  if (!day.free && !range && !editing) {
+    show(
+      long(d),
+      html +
+        msg(
+          'Deze dag is volledig ingepland. Je kunt dezelfde uren maar één keer gebruiken. Wijzig of verwijder eerst een opname.',
+          'info',
+        ),
+      '',
+      null,
+      '',
+      extra,
+    );
+    return;
+  }
+  if (!A.ready) {
+    show(
+      long(d),
+      html +
+        msg('Stel eerst je beginsaldi in om betaald verlof te plannen.', 'info') +
+        btn('settings', 'Tellers instellen', 'primary'),
+      '',
+      null,
+      '',
+      extra,
+    );
+    return;
+  }
+  const parts = { ...PART };
+  if (!range && !editing && day.free < day.m && slots.length === 1)
+    parts.rest = 'Overige werkuren · ' + time(day.free);
+  if (a?.part === 'rest') parts.keep = 'Behouden · ' + slotLabel(a, day.m) + ' · ' + time(a.to - a.from);
+  if (range)
+    html =
+      '<p class="sub">Plan in ' +
+      year +
+      '. Roostervrije dagen en feestdagen worden automatisch overgeslagen.</p>';
+  html +=
+    `<hr><h3>${a ? 'Opname wijzigen' : 'Betaald verlof plannen'}</h3>` +
+    (range ? grid(dateField('payStart', 'Van', d) + dateField('payEnd', 'Tot en met', d)) : '') +
+    grid(select('part', 'Duur', parts, duration) + select('source', 'Verlofteller', options, existing)) +
+    (range ? check('skipPaid', 'Sla conflicterende werkdagen over', false) : '') +
+    '<div id="preview" aria-live="polite"></div>';
+  function preview() {
+    const target = $('preview');
+    readyAction = null;
+    try {
+      const r = payment(
+        S,
+        year,
+        range ? v('payStart') : d,
+        range ? v('payEnd') : d,
+        v('part'),
+        v('source'),
+        editing,
+        $('skipPaid')?.checked,
+      );
+      const detail = r.c.bag.ordered
+        .map((b) => [b, sum(r.newItems, (a) => a.slices.find((i) => i.id === b.id)?.min || 0)])
+        .filter((x) => x[1]);
+      target.innerHTML =
+        `<div class="tile"><b>${r.newItems.length} werkdag(en) · ${time(r.amount)} uur gepland</b>${detail.map(([b, n]) => small(esc(labelOf(b)) + ' · ' + time(n) + ' uur af, ' + time(remain(b)) + ' uur over')).join('')}${r.closed.length ? small(r.closed.length + ' vrije dag(en) overgeslagen · ' + r.closed.slice(0, 6).map(short).join(', ') + (r.closed.length > 6 ? ' …' : '')) : ''}</div>` +
+        (r.excluded.length ? msg('Overgeslagen wegens overlap · ' + r.excluded.map(short).join(', ')) : '') +
+        r.warnings.map((x) => msg(x)).join('');
+      readyAction = () => commit(r.s, 'Betaald verlof bijgewerkt.', r.newItems[0].date);
+    } catch (e) {
+      target.innerHTML = msg(esc(e.message), 'error');
+    }
+    $('submit').disabled = !readyAction;
+  }
+  show(
+    range ? 'Periode plannen' : long(d),
+    html,
+    editing ? 'Wijziging opslaan' : 'Verlof plannen',
+    () => readyAction?.(),
+    '',
+    extra,
+  );
+  let link = range;
+  onInput = preview;
+  onChange = (el) => {
+    if (el.id === 'payEnd') link = false;
+    if (el.id === 'payStart' && valid(v('payStart')) && (link || v('payEnd') < v('payStart')))
+      $('payEnd').value = v('payStart');
+    preview();
+  };
+  preview();
+}
+function choose(d, action = mode) {
+  const day = C.map[d];
+  if (!day) return;
+  pin = d;
+  focusDay(d, false);
+  setHint(d);
+  if (action === 'view' || !day.m || !A.ready || day.items.length)
+    return showDay(d, action === 'view' ? '' : action);
+  try {
+    const result = payment(S, year, d, d, action);
+    if (result.warnings.length || result.newItems[0].slices.length > 1) return showDay(d, action);
+    commit(result.s, time(result.amount) + ' uur ingepland · ' + short(d), d);
+  } catch {
+    showDay(d, action);
+  }
+}
+const calEl = $('calendar');
+calEl.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-date]');
+  if (b) choose(b.dataset.date);
+});
+calEl.addEventListener('contextmenu', (e) => {
+  const b = e.target.closest('[data-date]');
+  if (b) {
+    e.preventDefault();
+    showDay(b.dataset.date, 'am');
+  }
+});
+calEl.addEventListener('pointerover', (e) => {
+  const b = e.target.closest('[data-date]');
+  if (b && !pin) setHint(b.dataset.date);
+});
+calEl.addEventListener('pointerleave', () => setHint());
+calEl.addEventListener('focusin', (e) => {
+  if (e.target.dataset.date) setHint(e.target.dataset.date);
+});
+calEl.addEventListener('keydown', (e) => {
+  const d = e.target.dataset.date;
+  if (!d) return;
+  const m = +d.slice(5, 7),
+    y = yr(d),
+    next = {
+      ArrowLeft: plus(d, -1),
+      ArrowRight: plus(d, 1),
+      ArrowUp: shiftMonth(d, -1),
+      ArrowDown: shiftMonth(d, 1),
+      Home: iso(y, m, 1),
+      End: iso(y, m, lastDay(y, m)),
+    }[e.key];
+  if (next) {
+    e.preventDefault();
+    if (C.map[next]) focusDay(next);
+  }
+  if (e.key === 'Escape') {
+    pin = '';
+    $('calendar').querySelector('.pinned')?.classList.remove('pinned');
+    setHint();
+  }
+});
+
+// Alternatieve verlofopties. Een periode en een rooster blijven afzonderlijke gegevens.
+let E,
+  windowMonth,
+  selectedDays,
+  originId,
+  initialDate,
+  altMode,
+  priorLimit,
+  autoEnd = false,
+  fromCalendar = false;
+const startPoint = () => (C.map[pin] ? pin : year === CY ? today() : first(year));
+const typeOptions = Object.fromEntries(Object.keys(ABS).map((k) => [k, kind(k)]));
+function suggestPattern(form) {
+  const p = Array(7).fill('work');
+  let work = A.week.map((m, i) => (m ? i : null)).filter((x) => x != null);
+  if (form === 'half') work.forEach((i) => (p[i] = 'pm'));
+  else if (work.length) p[work.includes(4) ? 4 : work.at(-1)] = form === 'tenth' ? 'pm' : 'full';
+  return p;
+}
+function newEvent(type, d) {
+  return {
+    id: uid(),
+    type,
+    start: d,
+    end: interruption(type)
+      ? through(d, type === 'credit' ? 3 : 1)
+      : ['adopt', 'foster'].includes(type)
+        ? plus(d, 41)
+        : d,
+    form: 'full',
+    pattern: suggestPattern('fifth'),
+    event: d,
+    part: 'full',
+    reason: type === 'credit' ? 'child' : 'wedding',
+    school: schoolOf(d),
+    minutes: 60,
+    offset: 'start',
+    pre: 0,
+    expected: true,
+  };
+}
+function openEvent(id = '', type = 'parent', date = startPoint(), extension = false, fromDay = false) {
+  fromCalendar = fromDay;
+  const old = S.events.find((x) => x.id === id);
+  originId = id;
+  initialDate = date;
+  E = old ? clone(old) : newEvent(type, date);
+  if (extension && old) {
+    originId = '';
+    E.start = plus(old.end, 1);
+    E.end = through(E.start, 1);
+    E.id = uid();
+    E.skip = [];
+    E.right = null;
+    initialDate = E.start;
+  }
+  selectedDays = new Set(E.dates || []);
+  windowMonth = (E.dates?.[0] || E.start).slice(0, 7) + '-01';
+  altMode = E.dates
+    ? 'dates'
+    : E.type === 'unpaid'
+      ? 'range'
+      : ['birth', 'short', 'fosterCare', 'study'].includes(E.type)
+        ? 'dates'
+        : 'range';
+  if (!id && fromCalendar && altMode === 'dates' && date === pin && C.map[date]?.m) selectedDays.add(date);
+  priorLimit = S.schools[E.school];
+  autoEnd = !old;
+  const extras = old && !extension ? btn('removeEvent', ic('trash') + ' Verwijder', 'danger', id) : '';
+  show(
+    old && !extension
+      ? 'Afwezigheid bewerken'
+      : extension
+        ? 'Verlenging toevoegen'
+        : 'Alternatieve verlofopties',
+    (S.events.length && !old
+      ? `<details id="altManage"><summary>Alle periodes beheren (${S.events.length})</summary>${listEvents(true)}</details>`
+      : '') +
+      (old && !extension
+        ? '<h3>' + titleWithColor(E.type) + '</h3>'
+        : select('altType', 'Verlofregeling', typeOptions, E.type)) +
+      '<div id="altFields"></div><div id="altPreview" aria-live="polite"></div>',
+    old && !extension ? 'Wijziging opslaan' : 'Periode toevoegen',
+    () => {
+      previewEvent();
+      readyAction?.();
+    },
+    '',
+    extras,
+  );
+  onInput = (el) => {
+    if (
+      [
+        'altType',
+        'altForm',
+        'altMode',
+        'reason',
+        'school',
+        'multi',
+        'autoMat',
+        'altEvent',
+        'actual',
+        'pre',
+        'start',
+        'end',
+      ].includes(el.id)
+    )
+      return;
+    previewEvent();
+  };
+  onChange = altChange;
+  paintEvent();
+}
+function paintEvent() {
+  const focus = document.activeElement?.id,
+    t = E.type;
+  let h = '';
+  if (interruption(t)) {
+    const forms = { ...FORMS };
+    if (t !== 'parent') delete forms.tenth;
+    if (t === 'credit') h += select('reason', 'Motief', MOTIVES, E.reason);
+    h += grid(
+      select('altForm', 'Opnamevorm', forms, E.form) +
+        field(
+          'Opgegeven resterend recht (optioneel)',
+          `<div class="row" style="flex-wrap:nowrap"><input type="number" id="right" min="0" step="any" placeholder="Onbekend" value="${esc(E.right ?? '')}"><select id="rightUnit" aria-label="Eenheid recht">${opt({ months: 'maanden', weeks: 'weken' }, E.rightUnit || 'months')}</select></div>`,
+        ),
+    );
+    if (E.form !== 'full') {
+      h +=
+        '<h3>Terugkerende vrije momenten</h3>' +
+        small('Duid de afwezigheid aan. De andere uren blijven werkuren. VM is voormiddag, NM namiddag.') +
+        `<div class="week">${values(7, (i) => select('pattern' + i, days[i].slice(0, 2).toUpperCase(), { work: 'Werk', full: 'Vrij', am: 'VM', pm: 'NM' }, E.pattern[i]))}</div>`;
+    }
+    if (originId && ['care', 'medical', 'palliative', 'credit'].includes(t))
+      h +=
+        '<div class="row" style="margin-top:10px">' +
+        btn('extend', ic('plus') + ' Aansluitende verlenging', 'sm', originId) +
+        '</div>';
+  }
+  if (t === 'unpaid')
+    h += grid(
+      select('altPart', 'Afwezigheid', PART, E.part) +
+        select('altMode', 'Selectie', { range: 'Dag of periode', dates: 'Losse datums' }, altMode),
+    );
+  if (t === 'study') {
+    const ys = [...new Set([year - 2, year - 1, year, year + 1, E.school])].sort();
+    h += grid(
+      select('school', 'Schooljaar', Object.fromEntries(ys.map((y) => [y, schoolName(y)])), E.school) +
+        timing(
+          'studyLimit',
+          'Beginsaldo schooljaar',
+          priorLimit == null ? '' : time(priorLimit),
+          'Eén gedeeld saldo over beide kalenderjaren',
+        ) +
+        timing('studyHours', 'Uren per werkdag', time(E.minutes)) +
+        select(
+          'offset',
+          'Wanneer?',
+          { start: 'Begin van de werkdag', pm: 'Vanaf de namiddag', end: 'Einde van de werkdag' },
+          E.offset,
+        ),
+    );
+    h += select('altMode', 'Selectie', { dates: 'Losse datums', range: 'Aaneengesloten periode' }, altMode);
+  }
+  if (t === 'birth')
+    h += grid(
+      dateField('altEvent', 'Geboortedatum', E.event) +
+        select('expected', 'Datum is', { yes: 'Vermoedelijk', no: 'Werkelijk' }, E.expected ? 'yes' : 'no'),
+    );
+  if (t === 'short') {
+    h += grid(
+      select('reason', 'Gebeurtenis', CASES, E.reason) + dateField('altEvent', 'Gebeurtenisdatum', E.event),
+    );
+    if (['loss', 'parent', 'live', 'other'].includes(E.reason))
+      h += dateField('funeral', 'Uitvaartdatum (indien bekend)', E.funeral);
+    h += select('altPart', 'Afwezigheid', PART, E.part || 'full');
+  }
+  if (['adopt', 'foster', 'fosterCare'].includes(t))
+    h += dateField(
+      'altEvent',
+      t === 'fosterCare' ? 'Datum van de verplichting' : 'Inschrijving in het gezin',
+      E.event,
+    );
+  if (t === 'maternal') {
+    h += grid(
+      dateField('altEvent', 'Vermoedelijke bevallingsdatum', E.event) +
+        dateField('actual', 'Werkelijke datum (optioneel)', E.actual || ''),
+    );
+    h +=
+      check('multi', 'Meerling', E.multiple) +
+      select(
+        'pre',
+        'Facultatieve weken vóór de verplichte week',
+        Object.fromEntries(
+          Array.from({ length: E.multiple ? 8 : 6 }, (_, n) => [
+            n,
+            n + ' vóór · ' + ((E.multiple ? 7 : 5) - n) + ' na',
+          ]),
+        ),
+        E.pre,
+      );
+    h += check('autoMat', 'Indicatieve periode automatisch berekenen', !E.manual);
+    if (!E.manual && valid(E.event)) {
+      const m = maternity(E);
+      E.start = m.start;
+      E.end = m.end;
+    }
+  }
+  if (altMode === 'dates') {
+    h += `<h3>Afwezigheidsdagen</h3><div id="picker"></div>`;
+  } else {
+    h += grid(dateField('start', 'Van', E.start) + dateField('end', 'Tot en met', E.end));
+    if (t === 'unpaid' || t === 'study') h += small('Voor één dag kies je twee keer dezelfde datum.');
+  }
+  h += `<div id="skipBox">${check('skip', 'Sla conflicterende datums over', !!E.skip?.length)}</div>`;
+  $('altFields').innerHTML = h;
+  if (t === 'maternal' && !E.manual) {
+    $('start').disabled = true;
+    $('end').disabled = true;
+  }
+  drawPicker();
+  previewEvent();
+  if (focus && $(focus) && $('altFields').contains($(focus))) $(focus).focus({ preventScroll: true });
+}
+function eventFields() {
+  const e = { id: E.id, type: E.type, start: v('start') || E.start, end: v('end') || E.end };
+  const t = e.type;
+  if (interruption(t)) {
+    e.form = v('altForm');
+    e.pattern = valuesPattern();
+    e.right = v('right') === '' ? null : dec(v('right'));
+    e.rightUnit = v('rightUnit');
+  }
+  if ($('reason')) e.reason = v('reason');
+  if ($('altEvent')) e.event = v('altEvent');
+  if ($('funeral')) e.funeral = v('funeral');
+  if ($('altPart')) e.part = v('altPart');
+  if (t === 'birth') e.expected = v('expected') === 'yes';
+  if (t === 'study') {
+    e.school = +v('school');
+    e.minutes = parseTime(v('studyHours'));
+    e.offset = v('offset');
+  }
+  if (t === 'maternal') {
+    e.actual = v('actual');
+    e.pre = +v('pre');
+    e.multiple = $('multi').checked;
+    e.manual = !$('autoMat').checked;
+  }
+  if (altMode === 'dates') {
+    e.dates = [...selectedDays].sort();
+    e.start = e.dates[0] || e.event || initialDate;
+    e.end = e.dates.at(-1) || e.start;
+  }
+  if ($('skip')?.checked) e.skip = E.skip?.length ? E.skip : [initialDate];
+  return e;
+}
+function valuesPattern() {
+  return Array.from({ length: 7 }, (_, i) => v('pattern' + i) || 'work');
+}
+function altChange(el) {
+  const k = el.id;
+  if (k === 'pickM' || k === 'pickY') {
+    windowMonth = iso(+v('pickY'), +v('pickM'), 1);
+    drawPicker();
+    $(k).focus({ preventScroll: true });
+    return;
+  }
+  if (k === 'altType') {
+    if (originId) return;
+    E = newEvent(v('altType'), initialDate);
+    autoEnd = true;
+    altMode = ['birth', 'short', 'study', 'fosterCare'].includes(E.type) ? 'dates' : 'range';
+    selectedDays.clear();
+    if (fromCalendar && altMode === 'dates' && initialDate === pin && C.map[pin]?.m) selectedDays.add(pin);
+    windowMonth = initialDate.slice(0, 7) + '-01';
+    priorLimit = S.schools[E.school];
+    paintEvent();
+    return;
+  }
+  const prev = E;
+  E = { ...E, ...eventFields() };
+  if (k === 'altForm') {
+    E.pattern = suggestPattern(E.form);
+    if (autoEnd) {
+      let n = 1;
+      if (E.type === 'parent') n = blocks[E.form];
+      if (E.type === 'credit')
+        n = ['pall', 'family', 'minor'].includes(E.reason) ? 1 : E.form === 'fifth' ? 6 : 3;
+      if (E.type === 'care' && E.form !== 'full') n = 2;
+      E.end = through(E.start, n);
+    }
+    paintEvent();
+    return;
+  }
+  if (k === 'school') {
+    priorLimit = S.schools[E.school];
+    $('studyLimit').value = priorLimit == null ? '' : time(priorLimit);
+    const base = E.school === year - 1 ? first(year) : iso(E.school, 9, 1);
+    if (schoolOf(windowMonth) !== E.school) {
+      windowMonth = base;
+      drawPicker();
+    }
+  }
+  if (k === 'altMode') {
+    if (E.type === 'study' && v('studyLimit').trim() && int(parseTime(v('studyLimit'))))
+      priorLimit = parseTime(v('studyLimit'));
+    altMode = v('altMode');
+    if (altMode === 'range') {
+      E.start = [...selectedDays].sort()[0] || initialDate;
+      E.end = [...selectedDays].sort().at(-1) || E.start;
+    } else if (valid(E.start)) {
+      windowMonth = E.start.slice(0, 7) + '-01';
+      if (fromCalendar && !selectedDays.size) selectedDays.add(initialDate);
+    }
+    paintEvent();
+    return;
+  }
+  if (k === 'reason' && E.type === 'short') {
+    paintEvent();
+    return;
+  }
+  if (k === 'reason' && E.type === 'credit' && autoEnd && valid(E.start)) {
+    E.end = through(E.start, ['pall', 'family', 'minor'].includes(E.reason) ? 1 : E.form === 'fifth' ? 6 : 3);
+    $('end').value = E.end;
+  }
+  if (k === 'altEvent' && valid(E.event)) {
+    windowMonth = E.event.slice(0, 7) + '-01';
+    drawPicker();
+    if (autoEnd && ['adopt', 'foster'].includes(E.type)) {
+      E.start = E.event;
+      E.end = plus(E.start, 41);
+      $('start').value = E.start;
+      $('end').value = E.end;
+    }
+  }
+  if (E.type === 'maternal' && ['altEvent', 'actual', 'multi', 'pre', 'autoMat'].includes(k)) {
+    E.pre = Math.min(E.pre, E.multiple ? 7 : 5);
+    if (['altEvent', 'actual'].includes(k)) E.manual = false;
+    paintEvent();
+    return;
+  }
+  if (k === 'start' && valid(E.start) && autoEnd) {
+    const n = monthCount(prev.start, prev.end);
+    E.end = n ? through(E.start, n) : plus(E.start, Math.max(0, span(prev.start, prev.end) - 1));
+    $('end').value = E.end;
+  }
+  if (k === 'end') autoEnd = false;
+  previewEvent();
+}
+function drawPicker() {
+  if (!$('picker')) return;
+  const y = yr(windowMonth),
+    m = +windowMonth.slice(5, 7),
+    c = y === year ? C : calculate(S, y);
+  let body =
+    days.map((x) => '<small>' + x.slice(0, 2) + '</small>').join('') + '<i></i>'.repeat(wd(windowMonth));
+  for (let d = 1; d <= lastDay(y, m); d++) {
+    const date = iso(y, m, d),
+      day = c.map[date],
+      selected = selectedDays.has(date),
+      used = day.items.some((i) => i.id !== originId);
+    body += `<button type="button" class="miniDay ${day.h ? 'hol' : day.m ? '' : 'off'} ${selected ? 'chosen' : ''} ${used ? 'taken' : ''}" data-a="pick" data-v="${date}" aria-label="${esc(long(date) + ' ' + summary(day, c))}" title="${esc(summary(day, c))}" aria-pressed="${selected}" ${!day.m && !selected ? 'disabled' : ''}>${d}</button>`;
+  }
+  const years = new Set([year, y, ...Array.from({ length: 9 }, (_, i) => y + i - 4).filter(validYear)]);
+  const nav = `<select id="pickM" aria-label="Maand">${opt(Object.fromEntries(months.map((n, i) => [i + 1, n])), m)}</select><select id="pickY" aria-label="Jaar van afwezigheid">${opt(Object.fromEntries([...years].map((yy) => [yy, yy])), y)}</select>`;
+  $('picker').innerHTML =
+    `<div class="pickerNav">${btn('prevMonth', ic('prev'), 'sm', '', 'Vorige maand')}${nav}${btn('nextMonth', ic('next'), 'sm', '', 'Volgende maand')}</div><div class="mini">${body}</div><div class="split"><span class="sub">${selectedDays.size} gekozen · streepje = al ingepland</span>${btn('clearDates', 'Wis selectie', 'sm plain')}</div><div class="row">${[
+      ...selectedDays,
+    ]
+      .sort()
+      .map((d) => btn('pick', pretty(d) + ' ×', 'sm', d, 'Verwijder ' + pretty(d)))
+      .join('')}</div>`;
+}
+function previewEvent() {
+  const target = $('altPreview');
+  readyAction = null;
+  $('submit').disabled = true;
+  let e = eventFields(),
+    s = clone(S),
+    expl = '';
+  try {
+    delete e.skip;
+    if (e.type === 'study') {
+      const t = v('studyLimit').trim();
+      if (t) {
+        const n = parseTime(t, false);
+        guard(int(n), 'Vul het schooljaarsaldo in als H:MM.');
+        s.schools[e.school] = n;
+      } else if (s.schools[e.school] != null) fail('Vul het gezamenlijke beginsaldo van dit schooljaar in.');
+    }
+    const empty = e.dates && !e.dates.length;
+    if (empty) delete e.dates;
+    if (altMode === 'range') guard(v('start') && v('end'), 'Vul beide datums in.');
+    checkEvent(e);
+    if (empty) e.dates = [];
+    s.events = s.events.filter((x) => x.id !== originId);
+    s.events.push(e);
+    let all = {},
+      issues = [];
+    function recalc() {
+      issues = [];
+      all = {};
+      for (let y = yr(e.start); y <= yr(e.end); y++) {
+        let c = (all[y] = calculate(s, y));
+        issues.push(...c.issues);
+      }
+    }
+    recalc();
+    const retained = S.events.find((x) => x.id === originId)?.skip?.filter((d) => activeOn(e, d)) || [];
+    $('skipBox').hidden = !issues.length && !retained.length;
+    if ($('skip').checked && (retained.length || issues.length)) {
+      e.skip = [...new Set([...retained, ...issues.map((x) => x.d)])].sort();
+      recalc();
+    }
+    const ct = eventTotals(s, all),
+      result = ct.ev[e.id],
+      a = advice(e, s, ct);
+    const hint = a.info.map((x) => small(esc(x))).join('') + small(source(e.type));
+    const splitYears =
+      yr(e.start) !== yr(e.end)
+        ? small(
+            'Deze periode verschijnt in elk betrokken jaar van dit scenario. Controleer het rooster per jaar. Zolang je geen rooster instelt, geldt het standaardrooster van je profiel.',
+          )
+        : '';
+    expl =
+      `<div class="tile"><b>${result.n} werkdag(en) · ${time(result.min)} uur afwezig</b>${hint}${splitYears}</div>` +
+      a.warnings.map((x) => msg(esc(x))).join('') +
+      (e.skip?.length ? msg('Overgeslagen datums · ' + e.skip.map(pretty).join(', ')) : '');
+    if (empty) {
+      target.innerHTML = expl + small('Kies minstens één werkdag.');
+      return;
+    }
+    if (issues.length) {
+      const conflicts = issues.map((i) =>
+        i.paid
+          ? {
+              ...i,
+              text: kind(e.type) + ' overlapt met betaald verlof. Wijzig het dagdeel of sla de datum over.',
+            }
+          : i,
+      );
+      target.innerHTML = expl + msg(esc(describeIssues(conflicts)), 'error');
+      return;
+    }
+    guard(
+      result.n > 0,
+      'De selectie bevat geen passende werkuren. Kies een andere datum of een ander dagdeel.',
+    );
+    target.innerHTML = expl;
+    const display =
+      all[year]?.byEvent[e.id]?.dates?.[0] ||
+      Object.values(all).flatMap((c) => c.byEvent[e.id]?.dates || [])[0];
+    readyAction = () => commit(s, kind(e.type) + ' ingepland.', display);
+    $('submit').disabled = false;
+  } catch (err) {
+    target.innerHTML = expl + msg(esc(err.message), 'error');
+  }
+}
+
+// Scenario's omvatten alle kalenderjaren van hetzelfde profiel.
+function uniqueName(base) {
+  let s = base.slice(0, 58),
+    i = 2;
+  while (book.scenarios.some((x) => x.name.toLowerCase() === s.toLowerCase()))
+    s = base.slice(0, 58) + ' ' + i++;
+  return s;
+}
+function scenarios() {
+  show(
+    'Scenario’s beheren',
+    small(
+      'Elk scenario heeft eigen tellers, roosters en periodes over alle jaren van ' +
+        pc +
+        '. Dupliceer je huidige planning om een alternatief te testen.',
+    ) +
+      `<div class="list">${book.scenarios.map((x) => `<div class="split tile"><b>${esc(x.name)}</b>${S.id === x.id ? '<span class="tag">Actief</span>' : btn('switch', 'Open', 'sm', x.id)}</div>`).join('')}</div>
+ <div class="row">${btn('scenarioEdit', 'Naam wijzigen', '', 'rename')}${btn('scenarioEdit', ic('copy') + ' Dupliceren', '', 'copy')}${btn('deleteScenario', ic('trash') + ' Verwijderen', 'danger')}${btn('scenarioEdit', ic('plus') + ' Nieuw scenario', 'primary', 'new')}</div>`,
+    '',
+    null,
+    '',
+    btn('compare', ic('compare') + ' Vergelijk'),
+  );
+}
+function nameDialog(action) {
+  const name =
+    action === 'rename' ? S.name : uniqueName(action === 'copy' ? S.name + ' · kopie' : 'Nieuw scenario');
+  show(
+    { rename: 'Naam wijzigen', copy: 'Scenario dupliceren', new: 'Nieuw scenario' }[action],
+    input('scName', 'Naam van je scenario', name, 'text', 'maxlength="60"') +
+      small(
+        action === 'new'
+          ? 'Je begint met lege tellers en een lege kalender.'
+          : 'Je andere scenario’s blijven ongewijzigd.',
+      ),
+    'Opslaan',
+    () => {
+      let n = v('scName').trim();
+      guard(n && n.length <= 60, 'Vul een scenarionaam in.');
+      guard(
+        !book.scenarios.some(
+          (x) => x.name.toLowerCase() === n.toLowerCase() && (action !== 'rename' || x.id !== S.id),
+        ),
+        'Deze naam bestaat al.',
+      );
+      if (action === 'rename') {
+        const s = clone(S);
+        s.name = n;
+        commit(s, 'Naam aangepast.');
+        return;
+      }
+      const s = action === 'copy' ? clone(S) : makeScenario();
+      s.id = uid();
+      s.name = n;
+      book.scenarios.push(s);
+      switchScenario(s.id);
+    },
+    'small',
+  );
+  $('scName').select();
+}
+function switchScenario(id) {
+  guard(book.scenarios.some((s) => s.id === id));
+  book.active = id;
+  undo = null;
+  mode = 'view';
+  finish('Scenario geopend.');
+}
+function compare() {
+  const all = book.scenarios.map((s) => calculate(s, year)),
+    rows = [
+      ['Volledig vrij', (c) => c.totals.free + ' d'],
+      ['Dagen met werk¹', (c) => c.totals.worked + ' d'],
+      ['Betaald incl. overdracht', (c) => num(c.totals.paidDays) + ' d · ' + time(c.totals.paid)],
+      ['Waarvan overdracht', (c) => num(c.totals.carryDays) + ' d · ' + time(c.totals.carry)],
+      ['Andere afwezigheden', (c) => num(c.totals.altDays) + ' d · ' + time(c.totals.altMin)],
+      ['Betaald over', (c) => time(c.totals.balance - c.totals.expired)],
+      ['Ongeplande overdracht', (c) => time(c.totals.leftCarry)],
+      ['Vervalt binnen 30 dagen', (c) => time(c.totals.soon)],
+      ['Verstreken overdracht', (c) => time(c.totals.expired)],
+      ['Nog te werken', (c) => time(c.totals.workMin)],
+    ];
+  show(
+    'Scenario’s vergelijken · ' + year,
+    table(
+      ['Planning', ...book.scenarios.map((s) => esc(s.name) + (s.id === S.id ? ' ✓' : ''))],
+      rows.map(([t, f]) => [t, ...all.map(f)]),
+    ) +
+      small(
+        '¹ Alle datums met minstens één gewerkt uur of een deel ervan. Afwezigheid in dagequivalenten en H:MM. Volledig vrij telt unieke datums, inclusief roostervrije dagen en feestdagen.',
+      ) +
+      small('Vervaltermijnen tellen vanaf vandaag, of vanaf 1 januari voor een toekomstig jaar.') +
+      (all.length === 1
+        ? msg(
+            'Dupliceer je scenario en wijzig bijvoorbeeld het ouderschapsverlof om het verschil te zien.',
+            'info',
+          )
+        : ''),
+    '',
+    null,
+    'wide',
+    btn('scenarioEdit', ic('copy') + ' Dupliceer scenario', 'primary', 'copy') + btn('scenarios', 'Beheren'),
+  );
+}
+function download(name, data, type) {
+  const u = URL.createObjectURL(new Blob([data], { type })),
+    a = document.createElement('a');
+  a.href = u;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 4000);
+}
+function csvCell(x) {
+  let s = String(x ?? '');
+  if (/^\s*[=+@-]/.test(s)) s = "'" + s;
+  return '"' + s.replaceAll('"', '""') + '"';
+}
+function csv() {
+  const rows = [
+    [
+      'Datum',
+      'Weekdag',
+      'Profiel',
+      'Scenario',
+      'Soort',
+      'Dagdeel en verdeling',
+      'Afwezig (H:MM)',
+      'Minuten',
+      'Decimale uren',
+      'Te werken (H:MM)',
+      'Feestdag',
+    ],
+  ];
+  for (const day of Object.values(C.map)) {
+    if (!day.items.length && !day.traces.length) continue;
+    const n = day.m - day.free;
+    const desc = day.items
+      .map(
+        (i) =>
+          slotLabel(i, day.m) +
+          ' · ' +
+          (i.type === 'paid'
+            ? debitText(i)
+            : kind(i.type) +
+              ' ' +
+              time(i.to - i.from) +
+              (i.type === 'study'
+                ? ' (' + schoolName(S.events.find((e) => e.id === i.id).school) + ')'
+                : '')),
+      )
+      .join(' | ');
+    rows.push([
+      day.d,
+      days[day.w],
+      pc,
+      S.name,
+      [
+        ...new Set([
+          ...day.items.map((i) => (i.type === 'paid' ? 'Betaald' : kind(i.type))),
+          ...day.traces.map(kind),
+        ]),
+      ].join(' + '),
+      desc || 'Geen werkuren',
+      time(n),
+      n,
+      (n / 60).toFixed(4).replace('.', ','),
+      time(day.free),
+      day.h,
+    ]);
+  }
+  return '\ufeff' + rows.map((r) => r.map(csvCell).join(';')).join('\r\n');
+}
+function backup() {
+  download(
+    'Verlofkalender-' + pc + '-' + today() + '.json',
+    JSON.stringify({ format: 'verlof-3', pc, year, book }, null, 2),
+    'application/json',
+  );
+}
+function fileMenu() {
+  show(
+    'Bewaren en exporteren',
+    `<div class="list">
+ ${btn('csv', ic('file') + ' CSV voor ' + year + ' · actief scenario')}
+ ${btn('backup', ic('layers') + ' Back-up van alle scenario’s · ' + pc)}
+ ${btn('restore', ic('arrow') + ' Scenario’s importeren uit back-up')}
+ </div>${small('Je planning blijft in dit browserprofiel op deze locatie. Een ander adres, een nieuwe bestandsnaam of een andere browser kan een aparte opslag gebruiken. Een back-up bevat alle verlofgegevens van dit profiel. Bewaar die privé.')}
+ <hr><h3>Actief scenario</h3>${small(esc(S.name) + ' · ' + pc + ' · ' + year)}
+ <div class="row">${btn('reset', 'Jaar wissen', 'danger')}${btn('about', 'Uitleg &amp; bronnen', 'plain')}</div>`,
+    '',
+    null,
+    'small',
+  );
+}
+$('import').addEventListener('change', async () => {
+  const file = $('import').files[0];
+  if (!file) return;
+  try {
+    guard(file.size < 6000000, 'Het bestand is te groot.');
+    const result = JSON.parse(await file.text());
+    guard(
+      result.format === 'verlof-3' && result.book?.version === 3 && result.pc === pc,
+      'Open eerst het juiste PC-profiel en kies een back-up van deze versie.',
+    );
+    const items = result.book?.scenarios;
+    guard(Array.isArray(items) && items.length && items.length <= 100);
+    guard(
+      new Set(items.map((x) => x.id)).size === items.length && items.some((x) => x.id === result.book.active),
+    );
+    items.forEach(verifyScenario);
+    show(
+      'Back-up toevoegen',
+      small('Nieuwe kopieën in ' + pc + '. Je bestaande scenario’s blijven behouden.') +
+        '<div class="tile">' +
+        items.map((s) => esc(s.name) + ' · ' + (involved(s).join(', ') || 'leeg')).join('<br>') +
+        '</div>',
+      'Toevoegen',
+      () => {
+        let id;
+        for (const s of items) {
+          let selected = s.id === result.book.active;
+          s.id = uid();
+          s.name = uniqueName(s.name);
+          book.scenarios.push(s);
+          if (selected) id = s.id;
+        }
+        if (validYear(result.year)) year = +result.year;
+        switchScenario(id || items[0].id);
+      },
+    );
+  } catch (e) {
+    problem('Import mislukt. ' + e.message);
+  }
+});
+function about() {
+  show(
+    'Over deze simulator',
+    `<h3>Je eerste planning</h3>
+ <p>Kies je paritair comité en jaar. Stel de beginsaldi en je weekrooster in. Klik op een datum voor de verdeling per teller. Gebruik de knoppen Hele dag, VM of NM om snel te plannen. VM staat voor voormiddag en NM voor namiddag. Met de rechtermuisknop kies je een voormiddag. Via Beheer maak of dupliceer je scenario’s. Met de pijlen verplaats je de selectie, met Enter open je een dag.</p>
+ <h3>Wat wordt berekend?</h3>
+ <p>Alle berekeningen gebruiken minuten. Bij een oneven aantal minuten krijgt de voormiddag de extra minuut. Een standaarddag zet een ingevoerd aantal dagen om naar uren. De werkelijke dagprijs komt uit je rooster. Een volledige onderbreking kost geen gewone verlofuren. Het startsaldo voor een schooljaar geldt ook in het volgende kalenderjaar van hetzelfde scenario.</p>
+ <h3>Overdracht en vervanging</h3>
+ <p>Voeg alleen een geldig, bevestigd saldo toe. Gewone wettelijke vakantie, wettelijke uitzonderingen, ADV en extralegaal verlof volgen verschillende regels. Noteer zo nodig de voorwaarden bij het saldo. De app veronderstelt geen vast aantal overdraagbare dagen of vaste vervaldatum. Er is geen automatische overdracht tussen jaren. Zet dezelfde uren niet in twee tellers. Vaste vervangingsdagen zijn vrij. Betaalde uren worden in boekingsvolgorde vastgelegd. Latere wijzigingen herschikken bestaande boekingen alleen na je bevestiging.</p>
+ <h3>Privacy en herstel</h3>
+ <p>Geen account of server nodig. De app verstuurt geen planningsgegevens. Mensen met toegang tot dit browserprofiel kunnen de planning lezen. Vermijd namen en medische details. Maak een back-up vóór je van browser of locatie verandert. De oude opslag blijft na de eerste omzetting apart bewaard.</p>
+ <h3>Informatieve regels · december 2026</h3>
+ <p>Deze simulator kent je individuele rechten, eerdere aanvragen en interne afspraken niet. Controleer je planning met HR. Bronlinks openen buiten deze toepassing.</p>
+ <div class="list">${Object.keys(LINKS)
+   .map((t) =>
+     source(
+       t,
+       ABS[t]?.[0] ||
+         { holidays: 'Feestdagen', regional: 'Gemeenschapsdag PC 306', paid: 'Wettelijke halve dagen' }[t],
+     ),
+   )
+   .join('')}</div>
+ ${small('Verlofkalender · versie 3.0 · Gemaakt door PAlex')}`,
+  );
+}
+function handle(a, x, b) {
+  switch (a) {
+    case 'close':
+      return tryClose();
+    case 'theme': {
+      const val = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = val;
+      try {
+        localStorage.setItem(THEME, val);
+      } catch {}
+      theme();
+      break;
+    }
+    case 'mode':
+      mode = x;
+      pin = '';
+      $('calendar').querySelector('.pinned')?.classList.remove('pinned');
+      renderModes();
+      setHint();
+      $('modes').querySelector('[aria-pressed=true]').focus({ preventScroll: true });
+      break;
+    case 'settings':
+      if (!dialog.open || canLeave()) editSettings();
+      break;
+    case 'holidays':
+      editSettings('holidays');
+      break;
+    case 'weekdays': {
+      const n = readTime('standard', false);
+      collectReplacements();
+      for (let i = 0; i < 7; i++) $('weekday' + i).value = time(i < 5 ? n : 0);
+      dirty = true;
+      replaceRows();
+      balanceHint();
+      break;
+    }
+    case 'addCarry':
+      $('carryRows').insertAdjacentHTML(
+        'beforeend',
+        carryRow({ id: uid(), type: 'extra', origin: year - 1, end: '', note: '' }),
+      );
+      dirty = true;
+      $('carryRows').lastElementChild.querySelector('select').focus();
+      break;
+    case 'delCarry':
+      b.closest('[data-cid]').remove();
+      dirty = true;
+      balanceHint();
+      break;
+    case 'raise':
+    case 'lower': {
+      const o = formState.order,
+        i = o.indexOf(x);
+      o.splice(i, 1);
+      o.splice(i + (a === 'raise' ? -1 : 1), 0, x);
+      dirty = true;
+      rank();
+      break;
+    }
+    case 'period':
+      showDay(startPoint(), 'full', '', true);
+      break;
+    case 'date':
+      showDay(x);
+      break;
+    case 'editPaid':
+      showDay(pin, '', x);
+      break;
+    case 'deletePaid': {
+      const s = clone(S),
+        p = editable(s, year);
+      p.paid = p.paid.filter((i) => i.id !== x);
+      commit(s, 'Uren teruggezet op de oorspronkelijke teller.', pin);
+      break;
+    }
+    case 'alt':
+      openEvent('', 'parent', year === CY ? today() : first(year));
+      break;
+    case 'dayAlt':
+      if (canLeave()) openEvent('', 'unpaid', x, false, true);
+      break;
+    case 'event':
+      if (canLeave()) openEvent(x);
+      break;
+    case 'extend':
+      if (canLeave()) openEvent(x, '', startPoint(), true);
+      break;
+    case 'pick': {
+      if (selectedDays.has(x)) selectedDays.delete(x);
+      else selectedDays.add(x);
+      dirty = true;
+      drawPicker();
+      previewEvent();
+      $('picker')
+        .querySelector('[data-v="' + x + '"]')
+        ?.focus({ preventScroll: true });
+      break;
+    }
+    case 'prevMonth':
+    case 'nextMonth': {
+      const n = shiftMonth(windowMonth, a === 'prevMonth' ? -1 : 1);
+      if (validYear(yr(n))) windowMonth = n;
+      drawPicker();
+      $('picker')
+        .querySelector('[data-a=' + a + ']')
+        ?.focus({ preventScroll: true });
+      break;
+    }
+    case 'clearDates':
+      selectedDays.clear();
+      dirty = true;
+      drawPicker();
+      previewEvent();
+      break;
+    case 'removeEvent': {
+      const s = clone(S),
+        e = s.events.find((i) => i.id === x);
+      if (!confirm(kind(e.type) + ' verwijderen voor ' + spanText(e) + '?')) return;
+      s.events = s.events.filter((i) => i.id !== x);
+      commit(s, 'Periode verwijderd.');
+      break;
+    }
+    case 'undo': {
+      if (!undo || undo.s.id !== S.id) return;
+      year = undo.year;
+      book.scenarios[book.scenarios.findIndex((s) => s.id === S.id)] = undo.s;
+      undo = null;
+      finish('Laatste wijziging ongedaan gemaakt.');
+      break;
+    }
+    case 'compare':
+      compare();
+      break;
+    case 'scenarios':
+      scenarios();
+      break;
+    case 'scenarioEdit':
+      nameDialog(x);
+      break;
+    case 'switch':
+      switchScenario(x);
+      break;
+    case 'deleteScenario': {
+      if (book.scenarios.length === 1) {
+        problem('Maak eerst een ander scenario aan of wis dit jaar via Exporteren.');
+        break;
+      }
+      if (
+        !confirm(
+          'Scenario “' + S.name + '” verwijderen, inclusief alle jaren? Andere scenario’s blijven behouden.',
+        )
+      )
+        break;
+      book.scenarios = book.scenarios.filter((s) => s.id !== S.id);
+      switchScenario(book.scenarios[0].id);
+      break;
+    }
+    case 'dismiss': {
+      let s = clone(S);
+      s.notes = [];
+      commit(s, 'Melding gesloten.');
+      break;
+    }
+    case 'openProfile':
+      changeProfileNext(x);
+      break;
+    case 'files':
+      fileMenu();
+      break;
+    case 'about':
+      about();
+      break;
+    case 'csv':
+      download('Verlofplanning-' + pc + '-' + year + '.csv', csv(), 'text/csv;charset=utf-8');
+      break;
+    case 'backup':
+      backup();
+      break;
+    case 'restore':
+      $('import').value = '';
+      $('import').click();
+      break;
+    case 'original':
+      download('Ongelezen-' + pc + '.json', snapshot, 'application/json');
+      break;
+    case 'reload':
+      if (
+        confirm(
+          'De opgeslagen versie van dit profiel openen? Niet-opgeslagen wijzigingen in ' +
+            pc +
+            ' verdwijnen.',
+        )
+      ) {
+        load(pc);
+        pin = '';
+        mode = 'view';
+        render();
+      }
+      break;
+    case 'retry':
+      save();
+      storageStatus();
+      break;
+    case 'reset': {
+      const cross = S.events.some(
+        (e) =>
+          e.start <= last(year) && e.end >= first(year) && (!inYear(e.start, year) || !inYear(e.end, year)),
+      );
+      if (cross) {
+        problem('Pas eerst de periodes aan die over de jaargrens lopen. Zo blijven andere jaren intact.');
+        break;
+      }
+      if (
+        !confirm(
+          'Wis het rooster, alle tellers en periodes voor ' +
+            year +
+            ' in “' +
+            S.name +
+            '” (' +
+            pc +
+            ')? Gedeelde schooljaarsaldi blijven behouden.',
+        )
+      )
+        return;
+      const s = clone(S);
+      delete s.years[year];
+      s.events = s.events.filter((e) => !inYear(e.start, year));
+      commit(s, 'Jaar gewist.');
+      break;
+    }
+  }
+}
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest('button[data-a]');
+  if (!b || b.disabled) return;
+  try {
+    problem();
+    handle(b.dataset.a, b.dataset.v, b);
+  } catch (err) {
+    if (dialog.open) problem(err.message);
+    else toast(err.message);
+  }
+});
+$('pc').onchange = () => {
+  changeProfileNext(v('pc'));
+};
+$('year').onchange = () => {
+  year = +v('year');
+  mode = 'view';
+  pin = '';
+  active();
+  save();
+  render();
+  $('wrap').scrollLeft = 0;
+};
+$('scenario').onchange = () => switchScenario(v('scenario'));
+$('months').onchange = () => {
+  const n = +v('months');
+  const b = $('d' + iso(year, 1, n));
+  $('wrap').scrollLeft = b.offsetLeft - 100;
+  focusDay(b.dataset.date);
+};
+function boot() {
+  readPrefs();
+  load(pc);
+  theme();
+  $('mark').innerHTML = ic('calendar');
+  $('close').innerHTML = ic('x');
+  $('undo').innerHTML = ic('undo');
+  $('files').innerHTML = ic('file') + '<span class="hidePhone">Exporteren</span>';
+  $('files').setAttribute('aria-label', 'Exporteren en back-up');
+  $('manage').innerHTML = ic('layers') + ' Beheer';
+  $('compare').innerHTML = ic('compare') + ' Vergelijk';
+  $('period').innerHTML = ic('calendar') + ' Periode';
+  $('alternatives').innerHTML = ic('plus') + ' Alternatieve verlofopties';
+  render();
+}
+boot();
+</script>
+</body>
+</html>
