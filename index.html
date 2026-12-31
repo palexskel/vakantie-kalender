@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
-<title>Verlofkalender · Persoonlijke simulatie</title>
+<title>Verlofkalender · Persoonlijke verlofplanning</title>
 <style>
 :root {
   color-scheme: light;
@@ -1277,12 +1277,357 @@ dialog.wide .data th:first-child {
     margin-top: 15px;
   }
 }
+/* Contextuele uitleg en keuzehulp */
+.infoBtn {
+  height: 24px;
+  width: 24px;
+  min-height: 24px;
+  display: inline-grid;
+  padding: 0;
+  place-items: center;
+  vertical-align: middle;
+  border: 0;
+  background: transparent;
+  color: var(--action);
+  flex: none;
+}
+.infoBtn span {
+  font:
+    700 12px/16px Georgia,
+    serif;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1.4px solid currentColor;
+  text-align: center;
+  display: inline-block;
+}
+.infoBtn:is(:hover, [aria-expanded='true']) span {
+  background: var(--action);
+  color: var(--paper);
+  border-color: var(--action);
+}
+#helpTip {
+  position: fixed;
+  z-index: 1000;
+  width: min(315px, calc(100vw - 20px));
+  font-size: 13px;
+  font-weight: 450;
+  padding: 12px 15px;
+  line-height: 1.52;
+  color: var(--paper);
+  background: var(--ink);
+  border-radius: 11px;
+  box-shadow: 0 6px 22px #091c3633;
+  overflow-wrap: anywhere;
+  max-height: 70dvh;
+  overflow: auto;
+}
+.headingHelp,
+.withHelp,
+.fieldTitle {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+.fieldTitle {
+  min-height: 24px;
+  line-height: 1.3;
+}
+.fieldTitle label {
+  cursor: pointer;
+}
+.fieldTitle button {
+  margin: -3px 0;
+}
+#formNote {
+  padding: 9px 18px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--action);
+  background: var(--tint);
+  max-height: 14dvh;
+  overflow: auto;
+  flex-shrink: 0;
+}
+#formNote.caution {
+  color: var(--warn);
+  background: var(--sand);
+}
+#formNote.blocked {
+  color: var(--err);
+  background: var(--rose);
+}
+#formNote:empty {
+  display: none;
+}
+#notices .firstUse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#notices .firstUse button {
+  color: var(--action);
+  border-color: currentColor;
+}
+#introHelp {
+  margin-left: 2px;
+}
+#chooseType {
+  margin: 8px 0 0;
+}
+#chooseType .choiceList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+button.absChoice {
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 11px;
+  gap: 8px;
+}
+.absChoice .description {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.38;
+  margin-top: 3px;
+  overflow-wrap: anywhere;
+}
+.absChoice .labelLine {
+  align-items: flex-start;
+}
+.absChoice .swatch {
+  margin-top: 3px;
+}
+.absChoice svg {
+  color: var(--muted);
+}
+.altIntro {
+  margin: 12px 0 14px;
+  padding: 12px 14px;
+  background: var(--tint);
+  color: var(--ink);
+  border-radius: 11px;
+  font-size: 13px;
+}
+.altIntro p + p {
+  margin: 5px 0 0;
+}
+.altIntro .title {
+  font-weight: 690;
+  color: var(--action);
+  margin-bottom: 3px;
+}
+.altIntro details {
+  padding-top: 0;
+  border: 0;
+  margin-top: 6px;
+}
+.altIntro summary {
+  font-weight: 600;
+  color: var(--action);
+  font-size: 12.5px;
+}
+.altIntro details[open] summary {
+  margin-bottom: 6px;
+}
+.altIntro a {
+  display: inline-block;
+  margin-top: 5px;
+}
+#periodHelp,
+#selectionHelp {
+  margin: 6px 0 9px;
+  font-size: 13px;
+}
+#periodHelp:empty,
+#selectionHelp:empty {
+  display: none;
+}
+#periodHelp .suggestion {
+  background: var(--soft);
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+#selectionHelp .msg,
+#periodHelp .msg {
+  margin: 5px 0;
+}
+#content .miniDay.outside:not(.chosen):not(:disabled) {
+  background: var(--sand);
+  color: var(--warn);
+  border-style: dashed;
+}
+#content .miniDay.allowed:not(.chosen):not(:disabled) {
+  background: var(--tint);
+  color: var(--action);
+  border-color: var(--action);
+}
+#content .miniDay.outside.chosen {
+  box-shadow: inset 0 0 0 2px var(--warn);
+}
+#content .miniDay:hover:not(:disabled) {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+#content .guideKey {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 12px;
+  gap: 7px 16px;
+  color: var(--muted);
+  margin: 8px 0 4px;
+}
+.guideKey span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.guideKey .ok {
+  background: var(--tint);
+  border-color: var(--action);
+}
+.guideKey .checkDate {
+  background: var(--sand);
+  border: 1px dashed var(--warn);
+}
+#altPreview .tile {
+  margin: 12px 0 6px;
+}
+#altPreview .tile p:last-child {
+  margin-bottom: 0;
+}
+#altFields h3 {
+  line-height: 1.3;
+}
+.inlineLink {
+  padding: 4px 6px;
+  min-height: 26px;
+  font-size: 12px;
+  color: var(--action);
+  background: transparent;
+  text-decoration: underline;
+  border: 0;
+}
+#altFields .week select:disabled {
+  opacity: 1;
+  color: var(--muted);
+  background: var(--soft);
+}
+#altFields .week .field select {
+  font-size: 12px;
+  padding: 5px 0 5px 4px;
+}
+#altFields .fields {
+  align-items: start;
+}
+#content select {
+  max-width: 100%;
+}
+#form .field[aria-invalid='true'] {
+  border: 0;
+}
+#problem {
+  flex-shrink: 0;
+}
+#quickHelp {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin: -4px 0 12px;
+}
+#quickHelp b {
+  color: var(--action);
+}
+#quickHelp:empty {
+  display: none;
+}
+#yearTitle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+#form .msg[role='alert'] {
+  margin-bottom: 5px;
+}
+#form .msg button {
+  display: inline-flex;
+}
+#content .noteText {
+  font-size: 12.5px;
+  margin: 6px 0 9px;
+  color: var(--muted);
+}
+#content .guideTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+#content .findAgain {
+  padding: 4px 0;
+  min-height: 24px;
+}
+@media (max-width: 610px) {
+  #chooseType .choiceList {
+    grid-template-columns: 1fr;
+  }
+  .infoBtn {
+    width: 24px;
+    min-width: 24px;
+  }
+  #formNote {
+    padding: 8px 13px;
+    font-size: 12px;
+  }
+  .stat .key {
+    display: flex;
+    align-items: center;
+  }
+  .stat .key .infoBtn {
+    margin-left: 0;
+  }
+  .altIntro {
+    padding: 10px 11px;
+  }
+  #content .fields {
+    --cols: 1 !important;
+  }
+  #content .week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #content .week select {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  #content .week {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .stat .key {
+    font-size: 11.5px;
+  }
+}
+@media print {
+  .infoBtn,
+  #quickHelp,
+  #helpTip {
+    display: none !important;
+  }
+}
 </style>
 </head>
 <body>
 <main class="app">
 <header class="split top">
- <div class="brand"><div class="mark" id="mark"></div><div><h1>Verlofkalender</h1><p class="sub">Persoonlijke simulatie</p></div></div>
+ <div class="brand"><div class="mark" id="mark"></div><div><h1>Verlofkalender</h1><p class="sub">Persoonlijke verlofplanning</p></div></div>
  <div class="actions row"><span id="saveState" class="status hidePhone"></span><button class="plain icon" data-a="undo" aria-label="Ongedaan maken" title="Laatste wijziging ongedaan maken" id="undo"></button><button class="plain icon" data-a="theme" id="theme"></button><button data-a="files" id="files" title="Exporteren, back-up en instellingen"></button></div>
 </header>
 <div class="split bar">
@@ -1303,18 +1648,20 @@ dialog.wide .data th:first-child {
   <div class="row"><h2 id="yearTitle"></h2><select id="months" aria-label="Spring naar dag"></select></div>
   <div class="toolgroup"><div class="segments" id="modes" role="group" aria-label="Actie bij selectie"></div><button data-a="period" id="period" class="sm"></button></div>
  </div>
+ <p id="quickHelp" aria-live="polite"></p>
  <div class="yearWrap scroll" id="wrap"><table class="year" id="calendar" aria-label="Verlofkalender" aria-describedby="hint"></table></div>
  <div id="legend" class="legend"></div>
  <div id="hint"></div>
 </section>
 <div id="below"></div>
-<footer class="split"><p>Deze applicatie dient uitsluitend om je verlofplanning te simuleren. Alternatieve verlofregelingen en overgedragen verlofdagen kunnen onderworpen zijn aan wettelijke voorwaarden, sectorale afspraken of werkgeversakkoord. De simulatie vormt geen officiële verlofaanvraag of goedkeuring.</p><button class="plain sm" data-a="about">Uitleg &amp; bronnen</button></footer>
+<footer class="split"><p>Je maakt een persoonlijke planning. Je vraagt hiermee geen verlof aan. Je rechten en de toestemming van je werkgever hangen af van je situatie. Controleer ze bij HR.</p><button class="plain sm" data-a="about">Uitleg &amp; bronnen</button></footer>
 </main>
 <dialog id="modal" aria-labelledby="title">
 <form id="form" novalidate>
  <div id="head" class="split"><h2 id="title"></h2><button class="icon plain" type="button" data-a="close" id="close" aria-label="Sluiten"></button></div>
  <div id="content"></div>
  <div class="msg error" id="problem" role="alert" tabindex="-1"></div>
+ <div id="formNote" role="status"></div>
  <div id="foot" class="row"></div>
 </form>
 </dialog>
@@ -1333,7 +1680,7 @@ const esc = (v) =>
 const clone = (x) => JSON.parse(JSON.stringify(x));
 const uid = () =>
   crypto.randomUUID?.() || 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2);
-const sum = (a, f = (x) => x) => a.reduce((s, x) => s + f(x), 0);
+const sum = (a, f = (x) => x) => a.reduce((s, x, i) => s + f(x, i), 0);
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (y, m, d) => y + '-' + pad(m) + '-' + pad(d);
 const dt = (s) => new Date(s + 'T12:00:00Z');
@@ -1379,6 +1726,16 @@ function* dates(a, b) {
 }
 const first = (y) => iso(y, 1, 1),
   last = (y) => iso(y, 12, 31);
+// De ondergrens geldt alleen voor de planning. Een geboortedatum, saldo of schooljaar kan ouder zijn.
+const MIN_YEAR = 2027,
+  MIN_DATE = first(MIN_YEAR),
+  DEFAULT_YEAR = Math.max(MIN_YEAR, CY);
+const planYear = (y) => validYear(y) && Number(y) >= MIN_YEAR;
+const visibleEvents = (s) => s.events.filter((e) => e.end >= MIN_DATE);
+const visibleYears = (s) => involved(s).filter(planYear);
+const countText = (n, one, many) => num(n) + ' ' + (n === 1 ? one : many);
+const nDays = (n) => countText(n, 'dag', 'dagen'),
+  nWork = (n) => countText(n, 'werkdag', 'werkdagen');
 const maxd = (a, b) => (a > b ? a : b),
   mind = (a, b) => (a < b ? a : b);
 function parseTime(value, blank = true) {
@@ -1427,10 +1784,10 @@ const CARRY = {
 };
 const PART = { full: 'Hele dag', am: 'Voormiddag', pm: 'Namiddag' };
 const FORMS = {
-  full: 'Volledige onderbreking',
-  half: 'Halftijds',
-  fifth: '1/5 onderbreking',
-  tenth: '1/10 onderbreking',
+  full: 'Volledig stoppen met werken',
+  half: 'Halftijds werken',
+  fifth: '1/5 minder werken',
+  tenth: '1/10 minder werken',
 };
 const ABS = {
   parent: ['Ouderschapsverlof', '#c2a8ff'],
@@ -1670,8 +2027,12 @@ function calculate(s, y, profile = pc) {
           event: e.id,
           other: other?.id,
           text: other
-            ? kind(e.type) + ' overlapt met ' + kind(other.type) + '. Kies een ander dagdeel.'
-            : 'De gekozen uren passen niet in de werkdag van ' + time(day.m) + '.',
+            ? kind(e.type) + ' overlapt met ' + kind(other.type) + '. Verplaats een van beide boekingen.'
+            : 'Je plant ' +
+              time(r.to - r.from) +
+              ' uur. Vanaf dit tijdstip kun je nog ' +
+              time(Math.max(0, day.m - r.from)) +
+              ' uur opnemen. Kies minder uren of begin vroeger.',
         });
         continue;
       }
@@ -1691,7 +2052,9 @@ function calculate(s, y, profile = pc) {
     const day = map[a.date],
       bad = (text, funds = false) => issues.push({ d: a.date, paid: a.id, text, funds });
     if (!day?.m || a.from < 0 || a.to > day.m || a.from >= a.to) {
-      bad('Deze betaalde uren vallen buiten het werkrooster of op een vrije dag.');
+      bad(
+        'Deze betaalde uren vallen buiten je werkrooster. Verplaats de opname naar een werkdag of verkort ze.',
+      );
       continue;
     }
     const overlap = day.items.find((i) => hit(i, a));
@@ -1714,7 +2077,7 @@ function calculate(s, y, profile = pc) {
       new Set(a.slices.map((i) => i.id)).size !== a.slices.length ||
       a.slices.some((i) => !openAt(bag.all[i.id], a.date) || i.min > remain(bag.all[i.id]) || i.min <= 0)
     ) {
-      bad('De gekozen teller heeft onvoldoende geldige uren.', true);
+      bad('De teller dekt deze opname niet meer. Controleer het saldo en de vervaldatum.', true);
       continue;
     }
     for (const i of a.slices) {
@@ -1787,7 +2150,8 @@ function describeIssues(list) {
     list
       .slice(0, 3)
       .map((i) => pretty(i.d) + ' · ' + i.text)
-      .join(' ') + (list.length > 3 ? ' Nog ' + (list.length - 3) + ' conflict(en).' : '')
+      .join(' ') +
+    (list.length > 3 ? ' Dit geldt ook voor ' + nDays(list.length - 3) + ' verderop in je selectie.' : '')
   );
 }
 // Regelmodule · bronnen en ingangsdatums staan los van de kalender.
@@ -1867,15 +2231,11 @@ function advice(e, s, ct) {
     z = e.end,
     mon = monthCount(a, z),
     duration = span(a, z),
-    out = [],
+    info = [],
     warnings = [];
-  const add = (x) => out.push(x),
+  const add = (x) => info.push(x),
     warn = (x) => warnings.push(x);
   const n = ct.ev[e.id]?.n || 0;
-  const where = (l, r, dates = e.dates || []) => {
-    if (dates.some((v) => activeOn(e, v) && (v < l || v > r)))
-      warn('Een gekozen datum ligt buiten de aangegeven periode.');
-  };
   if (interruption(t)) {
     if (f !== 'full') {
       for (let y = yr(a); y <= yr(z); y++) {
@@ -1885,112 +2245,141 @@ function advice(e, s, ct) {
           const [u, v] = slot(m, e.pattern[i]);
           return e.pattern[i] === 'work' ? 0 : v - u;
         });
-        const fraction = 1 / blocks[f];
-        if (Math.abs(free - fraction * sum(w)) > 1 || sum(w) !== p.standard * 5)
+        const target = Math.round(sum(w) / blocks[f]);
+        if (Math.abs(free - target) > 1)
           warn(
             y +
-              ' · Controleer je basisrooster. Je kiest ' +
+              ' · Je kiest ' +
               time(free) +
-              ' op ' +
-              time(sum(w)) +
-              ' per week. De gekozen vorm is ' +
+              ' uur vrij per week. Bij ' +
               FORMS[f].toLowerCase() +
-              '.',
+              ' op dit rooster verwachten we ongeveer ' +
+              time(target) +
+              ' uur. Pas de vrije momenten aan of bespreek je rooster met HR.',
+          );
+        else
+          add(
+            y +
+              ' · Per week ben je ' +
+              time(free) +
+              ' uur vrij en werk je ' +
+              time(sum(w) - free) +
+              ' uur, zonder feestdagen of ander verlof.',
+          );
+        if (sum(w) !== p.standard * 5)
+          warn(
+            'Je rooster wijkt af van vijf standaarddagen. Controleer bij HR hoeveel uur je in deze regeling mag blijven werken.',
           );
       }
     }
     if (e.right != null) {
       const weeks = e.rightUnit === 'weeks',
-        amount = weeks ? duration / 7 : mon;
-      add(
-        'Zelf opgegeven recht bij de start van dit blok · ' +
-          num(e.right) +
-          (weeks ? ' weken' : ' maanden') +
-          ' in deze vorm.',
-      );
-      if (!amount) warn('Vergelijk deze onvolledige maanden zelf met je recht.');
-      else if (amount > e.right) warn('De periode overschrijdt je opgegeven resterende recht.');
-      else add('Na dit blok · ' + num(e.right - amount) + (weeks ? ' weken.' : ' maanden.'));
+        amount = weeks ? duration / 7 : mon,
+        unit = weeks ? countText(amount, 'week', 'weken') : countText(amount, 'maand', 'maanden');
+      if (!amount)
+        warn(
+          'Je koos een deel van een maand. We kunnen dit niet precies aftrekken van een saldo in maanden. Vraag HR hoeveel er overblijft.',
+        );
+      else if (amount > e.right)
+        warn(
+          'Deze periode overschrijdt je opgegeven resterende recht. Je plant ' +
+            unit +
+            ' en hebt er nog ' +
+            num(e.right) +
+            '. Verkort de periode of pas het saldo aan.',
+        );
+      else
+        add(
+          'Na deze periode blijft er van je opgegeven saldo ' +
+            (weeks
+              ? countText(e.right - amount, 'week', 'weken')
+              : countText(e.right - amount, 'maand', 'maanden')) +
+            ' over.',
+        );
     }
   }
   if (t === 'parent') {
     const b = blocks[f];
-    add(
-      'Per kind maximaal 4 maanden voltijds of een gelijkwaardige duur. Voor deze vorm geldt doorgaans een blok van ' +
-        b +
-        (b === 1 ? ' maand' : ' maanden') +
-        ' of een veelvoud, tot ' +
-        4 * b +
-        ' maanden. Controleer leeftijd, tewerkstelling en eerder gebruik.',
-    );
-    if (f === 'tenth') add('Voor 1/10 is het akkoord van je werkgever nodig.');
     if (!mon || mon % b !== 0)
       warn(
         f === 'full' && duration % 7 === 0
-          ? 'Opname per week vergt doorgaans werkgeversakkoord.'
+          ? 'Je kiest volledige weken. Daarvoor heb je doorgaans toestemming van je werkgever nodig.'
           : f === 'half' && mon
-            ? 'Afwijkende halftijdse maandblokken vragen doorgaans werkgeversakkoord.'
-            : 'Deze periode past niet in de gebruikelijke opnameblokken. Controleer de voorwaarden bij de RVA.',
+            ? 'Je koos een oneven aantal maanden. Voor zo’n halftijdse periode heb je doorgaans toestemming nodig.'
+            : 'Voor deze vorm plan je normaal ' +
+              countText(b, 'maand', 'maanden') +
+              ' of een veelvoud daarvan. Pas de einddatum aan of vraag HR of je mag afwijken.',
       );
-    if (z > through(a, b * 4)) warn('Deze periode is langer dan de gewone maximumduur per kind.');
+    if (z > through(a, b * 4))
+      warn(
+        'Deze periode duurt langer dan ' +
+          4 * b +
+          ' maanden. Dat is het gebruikelijke maximum in deze vorm per kind, als je nog niets hebt opgenomen.',
+      );
   }
-  if (t === 'unpaid')
-    add(
-      'Voor onbetaald verlof is in principe een akkoord met je werkgever nodig. Gewone verloftellers blijven intact.',
-    );
+  if (t === 'unpaid') add('Je werkgever moet akkoord gaan. Voor deze uren krijg je geen loon.');
   if (t === 'credit') {
-    let low = f === 'fifth' ? 6 : 3,
-      high = 0;
-    if (e.reason === 'pall') low = high = 1;
-    if (['minor', 'family'].includes(e.reason)) {
-      low = 1;
-      high = 3;
-    }
-    add(
-      'Voorwaarden verschillen per motief, cao en werkrooster. Richtduur per aanvraag · ' +
-        (high === 1
-          ? '1 maand, één verlenging mogelijk.'
-          : high
-            ? '1 tot 3 maanden.'
-            : 'minstens ' + low + ' maanden.'),
-    );
+    const [low, high] = creditPeriod(e.reason, f);
+    const ceiling = e.reason === 'study' ? 36 : 51;
+    if (z > through(a, ceiling))
+      warn(
+        'Je plant meer dan ' +
+          ceiling +
+          ' maanden tijdskrediet. Dat is het gebruikelijke maximum voor dit motief over je hele loopbaan. Controleer je resterende saldo bij de RVA.',
+      );
     if (z < through(a, low) || (high && z > through(a, high)))
-      warn('Controleer de aanvraagduur en eventuele uitzonderingen voor dit motief.');
+      warn(
+        'Je periode valt buiten de gewone duur voor dit motief. ' +
+          (high === 1
+            ? 'Kies één maand per aanvraag.'
+            : high
+              ? 'Kies één tot drie maanden.'
+              : 'Kies minstens ' + low + ' maanden.') +
+          ' Vraag HR of er een uitzondering geldt.',
+      );
+    if (f === 'fifth' && annual(s, yr(a)).week.filter(Boolean).length < 5)
+      warn(
+        'Je rooster heeft minder dan vijf werkdagen. Vraag HR of een vermindering met 1/5 mogelijk is bij jouw werkregeling.',
+      );
   }
   if (t === 'care') {
-    add('Een erkenning als mantelzorger voor sociale rechten via het ziekenfonds is vereist.');
-    if (a >= '2026-07-01') {
-      const k = f === 'full' ? 1 : 2;
-      add(
-        'Vanaf juli 2026 doorgaans blokken van ' +
-          (k === 1 ? '1 maand' : '2 maanden') +
-          '. Maximum over de loopbaan in deze vorm · ' +
-          { full: 6, half: 12, fifth: 30 }[f] +
-          ' maanden.',
+    const k = defaultBlock(e),
+      cap = { full: 6, half: 12, fifth: 30 }[f];
+    if (!mon || mon % k)
+      warn(
+        f === 'fifth'
+          ? 'Kies voor 1/5 mantelzorgverlof een periode van twee maanden of een veelvoud daarvan.'
+          : 'Vraag je werkgever of je deze periode mag opsplitsen. Kies anders een veelvoud van ' +
+              countText(k, 'maand', 'maanden') +
+              '.',
       );
-      if (!mon || mon % k)
-        warn(
-          f === 'fifth'
-            ? 'Controleer de vereiste blokken van twee maanden.'
-            : 'Voor een afwijkend blok kan werkgeversakkoord nodig zijn.',
-        );
-    } else warn('Controleer de regels van vóór juli 2026 voor deze periode.');
+    if (z > through(a, cap))
+      warn(
+        'Je kiest meer dan het gewone loopbaansaldo van ' +
+          cap +
+          ' maanden in deze vorm. Controleer je resterende recht.',
+      );
   }
-  if (t === 'medical') {
-    add(
-      'Gewoonlijk 1 tot 3 maanden per aanvraag. Voeg een verlenging als apart blok toe. Afwijkingen hangen onder meer af van de opnamevorm.',
+  if (t === 'medical' && (z < through(a, 1) || z > through(a, 3)))
+    warn(
+      'Per aanvraag geldt doorgaans één tot drie maanden. ' +
+        (f === 'full' && [7, 14, 21].includes(duration)
+          ? 'Voor één tot drie weken is meestal toestemming nodig.'
+          : 'Controleer of je mag afwijken of een verlenging apart moet aanvragen.'),
     );
-    if (z < through(a, 1) || z > through(a, 3))
-      warn('Controleer de afwijkende duur. Korte voltijdse blokken kunnen werkgeversakkoord vereisen.');
-  }
   if (t === 'palliative') {
-    add(
-      'Doorgaans één maand per aanvraag, per patiënt maximaal twee verlengingen van één maand.' +
-        (a >= '2026-12-06'
-          ? ' Sinds 6 december 2026 kan een opsplitsing per week met werkgeversakkoord.'
-          : ''),
-    );
-    if (mon !== 1) warn('Controleer deze afwijkende duur en vraag zo nodig akkoord.');
+    if (mon !== 1)
+      warn(
+        duration % 7 === 0 && duration <= 28
+          ? 'Je kiest volledige weken. Vraag daarvoor vooraf toestemming aan je werkgever.'
+          : 'Plan normaal één maand per aanvraag. Bespreek een andere duur met je werkgever.',
+      );
+    if (wd(a) !== 0)
+      warn(
+        'Je start op een ' +
+          days[wd(a)] +
+          '. Stem deze startdatum af met je werkgever. Het verlof start normaal op maandag.',
+      );
   }
   if (t === 'study') {
     const bal = s.schools[e.school],
@@ -2000,133 +2389,441 @@ function advice(e, s, ct) {
         schoolName(e.school) +
         ' · ' +
         time(used) +
-        ' ingepland' +
-        (bal != null ? ' van ' + time(bal) + ' · ' + time(bal - used) + ' over.' : '. Saldo nog onbekend.'),
+        ' uur gepland' +
+        (bal != null
+          ? ' van ' +
+            time(bal) +
+            ' uur. ' +
+            (used <= bal ? time(bal - used) + ' uur over.' : 'Je saldo is op.')
+          : ' · Je hebt nog geen beginsaldo ingevuld.'),
     );
-    add(
-      'Stem je opname af met je werkgever. Doorgaans vanaf één dag vóór tot twee dagen na de opleiding. Voor sommige opleidingen moeten les- en werkuren samenvallen.',
-    );
-    if (bal != null && used > bal) warn('Je overschrijdt je opleidingssaldo met ' + time(used - bal) + '.');
+    if (bal != null && used > bal)
+      warn(
+        'Je overschrijdt je opleidingssaldo met ' +
+          time(used - bal) +
+          ' uur. Plan minder uren of controleer het beginsaldo voor dit schooljaar.',
+      );
     if ((e.dates || [a, z]).some((x) => activeOn(e, x) && schoolOf(x) !== e.school))
-      warn('Controleer het gekozen schooljaar. Splits de periode als je twee saldi wil gebruiken.');
+      warn(
+        'Een gekozen dag valt buiten schooljaar ' +
+          schoolName(e.school) +
+          '. Controleer het schooljaar op je attest. Maak een aparte boeking als je een ander saldo nodig hebt.',
+      );
   }
   if (t === 'birth') {
-    const end = through(d, 4),
-      used = ct.birth[d] || 0,
+    const used = ct.birth[d] || 0,
       limit = allowance(d);
     add(
-      (e.expected ? 'Vermoedelijke' : 'Werkelijke') +
-        ' geboorte · ' +
-        pretty(d) +
-        ' t/m ' +
-        pretty(end) +
-        '. ' +
-        limit +
-        ' dagen, ' +
+      'Voor deze geboorte heb je ' +
         used +
-        ' gepland, ' +
-        (limit - used) +
-        ' over. Gebruik dezelfde geboortedatum voor één saldo.',
+        ' van de ' +
+        limit +
+        ' dagen gepland, inclusief je huidige selectie.',
     );
-    where(d, end);
-    if (used > limit) warn('Het geboorteverlof overschrijdt het aantal beschikbare dagen.');
+    if (used > limit)
+      warn(
+        'Je plant ' +
+          nDays(used - limit) +
+          ' te veel voor deze geboorte. Deselecteer die dagen of controleer de andere periodes met dezelfde geboortedatum.',
+      );
   }
   if (t === 'short') {
-    let cap = 0;
-    if (e.part && e.part !== 'full') warn('Controleer of een dagdeel is toegestaan voor deze gebeurtenis.');
-    if (!d) warn('Vul de gebeurtenisdatum aan om de opnameperiode te toetsen.');
-    if (e.reason === 'wedding' && !d) add('Normaal 2 dagen in de huwelijksweek of de week erna.');
-    if (e.reason === 'wedding' && d) {
-      const l = plus(d, -wd(d)),
-        r = plus(l, 13);
-      add('2 dagen in de huwelijksweek of de week erna · ' + pretty(l) + ' t/m ' + pretty(r) + '.');
-      where(l, r);
-      cap = 2;
-    }
-    if (e.reason === 'relative' && d) {
-      add('Voor de aangeduide familieleden geldt de huwelijksdag zelf. Controleer de verwantschap.');
-      where(d, d);
-      cap = 1;
-    }
+    const w = employmentDates(e, s);
+    if (e.part && e.part !== 'full')
+      warn('Je koos een halve dag. Vraag na of dit mag voor deze gebeurtenis.');
+    if (!d) warn('Vul de datum van de gebeurtenis in om de opnameperiode te controleren.');
     if (['loss', 'parent', 'live', 'other'].includes(e.reason)) {
-      cap = { loss: 10, parent: 3, live: 2, other: 1 }[e.reason];
-      add(
-        {
-          loss: '10 dagen · 3 tussen overlijden en uitvaart, 7 binnen het jaar na overlijden.',
-          parent: '3 dagen tussen overlijden en uitvaart.',
-          live: 'Voor bepaalde inwonende naasten 2 dagen tussen overlijden en uitvaart.',
-          other: 'Voor bepaalde niet-inwonende naasten 1 dag op de uitvaart.',
-        }[e.reason] + ' Controleer verwantschap en afspraken.',
+      if (!e.funeral)
+        warn(
+          'Zonder uitvaartdatum kunnen we de opnameperiode niet volledig controleren. Vul de datum in zodra je die kent.',
+        );
+      if (
+        d &&
+        e.funeral &&
+        e.reason === 'loss' &&
+        (e.dates || []).filter((x) => activeOn(e, x) && x > e.funeral).length > 7
+      )
+        warn('Je koos meer dan 7 dagen na de uitvaart. Bespreek de verdeling met je werkgever.');
+    }
+    if (e.reason === 'custom')
+      warn(
+        'Deze gebeurtenis heeft geen vaste regel in de kalender. Vraag HR of je recht hebt op klein verlet en welke dagen je mag kiezen.',
       );
-      if (d && e.funeral && e.funeral < d)
-        warn('De uitvaartdatum ligt voor de gebeurtenis. Controleer beide datums.');
-      if (!e.funeral) warn('De uitvaartdatum ontbreekt. De periode is niet volledig getoetst.');
-      if (d && e.funeral) {
-        if (e.reason === 'loss') {
-          where(d, shiftMonth(d, 12));
-          if ((e.dates || []).filter((x) => x > e.funeral).length > 7)
-            warn('Controleer de verdeling vóór en na de uitvaart.');
-        } else where(e.reason === 'other' ? e.funeral : d, e.funeral);
-      }
-    }
-    if (e.reason === 'communion') {
-      add(
-        '1 dag op de plechtigheid. Bij een inactiviteitsdag geldt de gewone werkdag direct ervoor of erna.',
+    if (w?.cap && n > w.cap)
+      warn(
+        'Je kiest ' +
+          nDays(n) +
+          '. Voor deze gebeurtenis geldt normaal maximaal ' +
+          nDays(w.cap) +
+          '. Verwijder extra datums of controleer je afspraken met HR.',
       );
-      cap = 1;
-    }
-    if (e.reason === 'jury') {
-      add('De nodige tijd voor de oproeping, maximaal 5 dagen.');
-      cap = 5;
-    }
-    if (e.reason === 'custom') warn('Controleer de gebeurtenis, toegelaten duur en periode met HR.');
-    if (cap && n > cap) warn('Meer dan ' + cap + ' dag(en) gepland voor deze gebeurtenis.');
   }
   if (['adopt', 'foster'].includes(t)) {
     const k = t === 'adopt' ? 2 : 12,
-      lim = through(d, k),
-      extra = yr(a) >= 2027 ? 5 : yr(a) >= 2025 ? 4 : yr(a) >= 2023 ? 3 : yr(a) >= 2021 ? 2 : 1;
-    add(
-      'Gewoonlijk starten binnen ' +
-        k +
-        ' maanden na inschrijving (richtdatum ' +
-        pretty(lim) +
-        '). Maximaal 6 aaneengesloten weken per ouder, met mogelijk ' +
-        extra +
-        ' extra te verdelen weken. Aanvraag- én startdatum tellen mee. ' +
-        (t === 'foster'
-          ? 'Langdurige pleegzorg vereist.'
-          : 'Bij interlandelijke adoptie kan een andere start gelden.'),
-    );
-    if (a < d || a > lim || duration % 7 || duration > 7 * (6 + extra))
-      warn('Controleer de startdatum, volledige weken en eventuele uitzonderingen of verlengingen.');
-  }
-  if (t === 'fosterCare') {
-    add(
-      'Voor specifieke verplichtingen als pleegouder. Maximaal 6 dagen per kalenderjaar, zo nodig te verdelen over beide pleegouders.',
-    );
-    for (let y = yr(a); y <= yr(z); y++)
-      if (ct.foster[y] > 6) warn('Meer dan zes dagen pleegzorgverlof in ' + y + '.');
-  }
-  if (t === 'maternal') {
-    const v = maternity(e);
-    add(
-      'Indicatieve rust · ' +
-        pretty(v.start) +
-        ' t/m ' +
-        pretty(v.end) +
-        '. Verplicht vanaf ' +
-        pretty(v.obligatory) +
-        ' vóór de geboorte en 9 weken vanaf de geboorte t/m ' +
-        pretty(v.post) +
-        '. De overige weken zijn flexibel.',
-    );
-    if (v.b !== e.event || e.multiple || a !== v.start || z !== v.end)
+      lim = through(d, k);
+    if (a < d || a > lim)
       warn(
-        'Afwijkende datum, meerling of aangepaste duur. Laat de overdraagbare weken en effectieve rust bevestigen.',
+        'Je start buiten de gebruikelijke periode van ' +
+          periodLabel(d, lim) +
+          '. Pas de startdatum aan of controleer of een uitzondering geldt.',
+      );
+    if (duration % 7)
+      warn('Je koos ' + nDays(duration) + '. Plan normaal volledige weken van zeven opeenvolgende dagen.');
+    if (duration > 42)
+      add(
+        'Vanaf 2027 kunnen ouders tot 5 extra weken verdelen als zowel de aanvraag als de start in 2027 of later vallen. Laat jouw aandeel bevestigen.',
+      );
+    if (duration > 77)
+      warn(
+        'Deze duur gaat verder dan zes eigen en vijf gedeelde weken. Vraag HR of je recht hebt op een verlenging.',
       );
   }
-  return { info: out, warnings };
+  if (t === 'fosterCare')
+    for (let y = yr(a); y <= yr(z); y++) {
+      if (ct.foster[y] > 6)
+        warn(
+          'Je plant in ' +
+            y +
+            ' meer dan 6 dagen pleegzorgverlof. Controleer je aandeel met de andere pleegouder.',
+        );
+      else
+        add(
+          y +
+            ' · ' +
+            (ct.foster[y] || 0) +
+            ' van de 6 gedeelde dagen in dit scenario. Trek ook de dagen van de andere pleegouder af.',
+        );
+    }
+  if (t === 'maternal') {
+    const r = maternity(e);
+    add(
+      'Geschatte periode · ' +
+        periodLabel(r.start, r.end) +
+        '. Verplichte rust ' +
+        (r.obligatory < r.b ? 'vanaf ' + pretty(r.obligatory) + ' vóór de geboorte en ' : '') +
+        'vanaf de geboorte t/m ' +
+        pretty(r.post) +
+        '.',
+    );
+    if (r.start < MIN_DATE) add('In de jaartabel tellen we alleen het deel vanaf 1 januari 2027 mee.');
+    if (r.b !== e.event || e.multiple || a !== maxd(MIN_DATE, r.start) || z !== r.end)
+      warn(
+        'De werkelijke rustperiode kan afwijken. Laat je ziekenfonds de einddatum en de overdraagbare weken bevestigen.',
+      );
+  }
+  const w = employmentDates(e, s);
+  if (w && windowText(w)) {
+    const off = (e.dates || [...dates(a, z)]).filter((x) => activeOn(e, x) && !withinRule(x, w));
+    if (off.length)
+      warn(
+        'Je koos ' +
+          off.slice(0, 3).map(pretty).join(', ') +
+          (off.length > 3 ? ' en nog ' + nDays(off.length - 3) : '') +
+          ' buiten de gebruikelijke periode. Kies ' +
+          windowText(w) +
+          ' of bespreek een uitzondering met HR.',
+      );
+  }
+  if (
+    e.skip?.length &&
+    ['parent', 'credit', 'maternal', 'adopt', 'foster', 'care', 'medical', 'palliative'].includes(t)
+  )
+    warn('Je slaat dagen over in deze periode. Vraag HR of je de onderbreking mag splitsen.');
+  return { info, warnings };
+}
+
+// Keuzehulp en termijnen voor werknemers in de privésector.
+// Een gebeurtenis is een referentiedatum. De effectief ingeplande dagen staan apart.
+Object.assign(LINKS, {
+  unpaid:
+    'https://werk.belgie.be/nl/themas/arbeidsovereenkomsten/schorsing-van-de-arbeidsovereenkomst/schorsingen-van-de',
+  notice:
+    'https://www.rva.be/werkgevers/loopbaanonderbreking-tijdskrediet-en-thematische-verloven/aanvraagprocedure-voor-de-thematische-verloven',
+  studyRights:
+    'https://www.vlaanderen.be/werken/opleiding-op-de-werkplek/als-werknemer-een-opleiding-volgen/vlaams-opleidingsverlof/voorwaarden-vlaams-opleidingsverlof',
+});
+const groups = [
+  ['Geboorte en gezin', ['birth', 'maternal', 'parent', 'short']],
+  ['Adoptie en pleegzorg', ['adopt', 'foster', 'fosterCare']],
+  ['Zorg voor iemand anders', ['medical', 'care', 'palliative']],
+  ['Studie, loopbaan en extra vrije tijd', ['study', 'credit', 'unpaid']],
+];
+const guide = {
+  birth: [
+    'Je wordt vader of meeouder.',
+    'Je kunt 20 werkdagen verlof spreiden over vier maanden. De geboortedag telt als eerste dag van die periode.',
+    'Je moet aan de voorwaarden voor afstamming of meeouderschap voldoen. Begin met de verwachte datum. Werk daarna dezelfde boeking bij met de werkelijke geboortedatum.',
+  ],
+  maternal: [
+    'Je bent zwanger en plant je rust rond de bevalling.',
+    'Reken meestal op 15 weken. De laatste week vóór de verwachte bevalling en de eerste 9 weken vanaf de geboorte zijn in principe verplicht.',
+    'Bij een meerling gaat het doorgaans om 17 weken. Een verlenging tot 19 weken kan mogelijk zijn. Laat bij een vroegere of latere bevalling de einddatum bevestigen door je ziekenfonds.',
+  ],
+  parent: [
+    'Je wilt tijdelijk minder of niet werken om voor je kind te zorgen.',
+    'Start doorgaans vóór de 12e verjaardag van je kind. Bij een erkende handicap kan de grens op 21 jaar liggen.',
+    'In de privésector moet je normaal 12 van de laatste 15 maanden bij je werkgever onder contract zijn geweest. Voor deeltijdse opname werk je vooraf in principe voltijds. Eerdere periodes voor hetzelfde kind verminderen je saldo.',
+  ],
+  unpaid: [
+    'Je wilt extra verlof nemen zonder loon.',
+    'Spreek de duur en de datums vooraf af met je werkgever. Er is geen algemeen recht op onbetaald verlof.',
+    'Leg de afspraken bij voorkeur schriftelijk vast. Vraag HR naar de gevolgen voor je loon, je sociale rechten en je vakantiedagen.',
+  ],
+  credit: [
+    'Je wilt in de privésector minder werken voor zorg of een opleiding.',
+    'Kies het motief en hoeveel je wilt blijven werken. De minimumduur hangt van beide af.',
+    'Ook je anciënniteit, uurrooster en de afspraken in je sector of bedrijf spelen mee. Het recht op tijdskrediet en het recht op een uitkering hebben verschillende voorwaarden.',
+  ],
+  study: [
+    'Je hebt tijdens je werk tijd nodig voor een erkende opleiding of een examen.',
+    'Plan in overleg met je werkgever, meestal vanaf één dag vóór de start tot en met twee dagen na de opleiding.',
+    'Voor werknemers in de privésector in het Vlaams Gewest die aan de voorwaarden voldoen, doorgaans met minstens 50% tewerkstelling. Bij bepaalde deeltijdse roosters en bij weekendwerk moeten werkuren en opleidingsactiviteiten samenvallen.',
+  ],
+  short: [
+    'Je trouwt, je verliest een naaste of je wordt opgeroepen door de rechtbank.',
+    'De gebeurtenis en je familieband bepalen hoeveel dagen je mag opnemen en wanneer.',
+    'Verwittig je werkgever vooraf of zo snel mogelijk. Er kunnen gunstigere afspraken of uitzonderingen gelden. Vraag bij twijfel na of jouw familieband of oproeping meetelt.',
+  ],
+  adopt: [
+    'Je adopteert een minderjarig kind.',
+    'Start normaal binnen twee maanden na de inschrijving in je gezin. Je kunt per ouder tot 6 aaneengesloten weken opnemen.',
+    'Meld je verlof normaal minstens een maand vooraf schriftelijk. Bij een buitenlandse adoptie kan een andere startdatum gelden. Mogelijke extra weken zijn onder meer afhankelijk van de aanvraagdatum.',
+  ],
+  foster: [
+    'Een minderjarig pleegkind komt voor langere tijd bij je wonen.',
+    'Bij een geplande plaatsing van minstens zes maanden start je normaal binnen twaalf maanden na inschrijving. Je kunt per ouder tot 6 aaneengesloten weken opnemen.',
+    'De pleegzorgdienst moet de langdurige plaatsing bevestigen. Meld het verlof normaal minstens een maand vooraf schriftelijk. Voor losse verplichte afspraken kies je Pleegzorgverlof.',
+  ],
+  fosterCare: [
+    'Je moet als pleegouder naar een verplichte afspraak tijdens je werk.',
+    'Bijvoorbeeld een zitting of een gesprek met de pleegzorgdienst. Je hebt samen maximaal 6 dagen per kalenderjaar.',
+    'Ben je met twee werknemers als pleegouder aangesteld? Dan verdeel je de dagen onder elkaar. Meld de afwezigheid indien mogelijk minstens twee weken vooraf.',
+  ],
+  care: [
+    'Je bent erkend als mantelzorger en wilt iemand bijstaan.',
+    'Je hebt voor deze persoon een erkenning met sociale rechten nodig van je ziekenfonds.',
+    'Voor een gedeeltelijke onderbreking werk je normaal voltijds. Je eerdere mantelzorgperiodes tellen mee voor je loopbaansaldo. Je hoeft hier geen namen of medische gegevens in te vullen.',
+  ],
+  medical: [
+    'Je helpt een zwaar ziek gezinslid of familielid.',
+    'De behandelende arts bevestigt de nood aan bijstand. Meestal vraag je per keer 1 tot 3 maanden aan.',
+    'Controleer of je gezins- of familieband in aanmerking komt. Voor halftijds werken moet je doorgaans minstens 3/4 werken, voor 1/5 minder werken doorgaans voltijds. Voor een opgenomen minderjarig kind gelden bijzondere regels.',
+  ],
+  palliative: [
+    'Je begeleidt iemand in de terminale fase van een ongeneeslijke ziekte.',
+    'De persoon hoeft geen familie te zijn. Je kunt per patiënt één maand opnemen en die periode twee keer met een maand verlengen.',
+    'Je hebt een attest van de arts nodig, ook bij verlenging. Met toestemming van je werkgever kan je de maand in weken opsplitsen. Vul hier geen medische gegevens in.',
+  ],
+};
+const creditPeriod = (reason, form) =>
+  reason === 'pall' ? [1, 1] : ['minor', 'family'].includes(reason) ? [1, 3] : [form === 'fifth' ? 6 : 3, 0];
+const defaultBlock = (e) =>
+  e.type === 'parent'
+    ? blocks[e.form]
+    : e.type === 'care' && e.form !== 'full'
+      ? 2
+      : e.type === 'credit'
+        ? creditPeriod(e.reason, e.form)[0]
+        : 1;
+const periodLabel = (a, b) => (a === b ? pretty(a) : pretty(a) + ' t/m ' + pretty(b));
+function intro(t) {
+  const g = guide[t];
+  return `<section class="altIntro"><div class="title">Wanneer kies je dit verlof?</div><p>${esc(g[0])} ${esc(g[1])}</p>
+ <details><summary>Voorwaarden en officiële uitleg</summary><p>${esc(g[2])}</p>${source(t, 'Lees de officiële voorwaarden')}${interruption(t) && t !== 'credit' ? ' · ' + source('notice', 'Hoe aanvragen?') : t === 'study' ? ' · ' + source('studyRights', 'Wie komt in aanmerking?') : ''}</details></section>`;
+}
+function pickerChoice() {
+  return `<div id="chooseType"><p class="noteText">Kies de situatie die bij je past. De kalender toont wanneer je dit verlof kunt gebruiken. Deze dagen gaan niet van je gewone vakantiesaldo af.</p>${groups.map(([group, types]) => `<h3>${group}</h3><div class="choiceList">${types.map((t) => btn('selectType', '<span>' + titleWithColor(t) + '<span class="description">' + esc(guide[t][0]) + '</span></span>' + ic('next'), 'absChoice', t)).join('')}</div>`).join('')}</div>`;
+}
+function alternativeMenu(t) {
+  return `<label class="field"><span>Verlofvorm</span><select id="altType"><option value="">Kies een verlofvorm</option>${groups.map(([name, types]) => `<optgroup label="${name}">${opt(Object.fromEntries(types.map((k) => [k, kind(k)])), t)}</optgroup>`).join('')}</select></label>`;
+}
+function employmentDates(e, s = S) {
+  const d = e.event,
+    t = e.type;
+  if (t === 'study' && valid(e.courseStart) && valid(e.courseEnd) && e.courseStart <= e.courseEnd)
+    return {
+      l: plus(e.courseStart, -1),
+      r: plus(e.courseEnd, 2),
+      hint: 'Gebruik de datums van je inschrijvingsattest.',
+    };
+  if (!valid(d)) return null;
+  if (t === 'birth')
+    return {
+      l: d,
+      r: through(d, 4),
+      cap: allowance(d),
+      hint: e.expected ? 'De periode is voorlopig. Pas ze aan na de geboorte.' : 'De geboortedatum telt mee.',
+    };
+  if (t === 'fosterCare')
+    return {
+      l: d,
+      r: d,
+      hint: 'Kies de werkdag van de verplichting. Voeg andere afspraken afzonderlijk toe.',
+    };
+  if (t !== 'short') return null;
+  const funeral = valid(e.funeral) && e.funeral >= d ? e.funeral : null;
+  switch (e.reason) {
+    case 'wedding': {
+      const l = plus(d, -wd(d));
+      return {
+        l,
+        r: plus(l, 13),
+        cap: 2,
+        hint: 'Kies twee werkdagen in de week van je huwelijk of de week erna.',
+      };
+    }
+    case 'relative':
+      return {
+        l: d,
+        r: d,
+        cap: 1,
+        hint: 'Voor bepaalde familieleden geldt de huwelijksdag zelf. Controleer je familieband.',
+      };
+    case 'parent':
+    case 'live':
+      return {
+        l: d,
+        r: funeral,
+        cap: e.reason === 'parent' ? 3 : 2,
+        hint: 'Kies werkdagen vanaf het overlijden tot en met de uitvaart.',
+      };
+    case 'other':
+      return {
+        l: funeral,
+        r: funeral,
+        cap: 1,
+        hint: 'Voor bepaalde niet-inwonende familieleden geldt alleen de dag van de uitvaart.',
+      };
+    case 'loss':
+      return {
+        l: d,
+        r: shiftMonth(d, 12),
+        cap: 10,
+        hint: 'Doorgaans 3 dagen tussen het overlijden en de uitvaart en 7 dagen binnen het jaar na het overlijden.',
+      };
+    case 'communion': {
+      const works = (x) => {
+        const p = annual(s, yr(x));
+        return p.week[wd(x)] > 0 && !holidays(yr(x), p).fixed[x];
+      };
+      if (works(d)) return { l: d, r: d, cap: 1, hint: 'Kies de dag van de plechtigheid.' };
+      function adjacent(step) {
+        let x = d;
+        for (let i = 0; i < 28; i++) {
+          x = plus(x, step);
+          if (works(x)) return x;
+        }
+        return null;
+      }
+      const l = adjacent(-1),
+        r = adjacent(1);
+      return {
+        l,
+        r,
+        dates: [l, r].filter(Boolean),
+        cap: 1,
+        hint: 'Je bent al vrij op de dag van de plechtigheid. Kies de werkdag direct ervoor of erna.',
+      };
+    }
+    case 'jury':
+      return {
+        l: null,
+        r: null,
+        cap: 5,
+        hint: 'Neem alleen de nodige tijd op voor de oproeping, maximaal 5 dagen.',
+      };
+    default:
+      return null;
+  }
+}
+const withinRule = (d, w) =>
+  !w || ((!w.l || d >= w.l) && (!w.r || d <= w.r) && (!w.dates || w.dates.includes(d)));
+const windowText = (w) =>
+  w?.l && w.r ? (w.dates ? w.dates.map(pretty).join(' of ') : periodLabel(w.l, w.r)) : '';
+function recommendedEnd(e) {
+  if (!valid(e.start)) return '';
+  if (interruption(e.type)) return through(e.start, defaultBlock(e));
+  if (['adopt', 'foster'].includes(e.type)) return plus(e.start, 41);
+  return '';
+}
+function explainPeriod(e) {
+  const t = e.type,
+    f = e.form,
+    s = e.start;
+  if (!valid(s)) return '';
+  let note = '',
+    due = '';
+  const h = defaultBlock(e),
+    z = recommendedEnd(e);
+  if (t === 'parent') {
+    note =
+      'Normaal neem je ' +
+      countText(h, 'maand', 'maanden') +
+      ' of een veelvoud daarvan op, tot ' +
+      4 * h +
+      ' maanden per kind in deze vorm.' +
+      (f === 'tenth' ? ' Je werkgever moet akkoord gaan.' : '');
+    due =
+      'Meld dit in de privésector normaal schriftelijk tussen ' +
+      pretty(shiftMonth(s, -3)) +
+      ' en ' +
+      pretty(shiftMonth(s, -2)) +
+      '.';
+  }
+  if (t === 'credit') {
+    const [min, max] = creditPeriod(e.reason, f);
+    due =
+      {
+        child:
+          f === 'full'
+            ? 'Start vóór de 8e verjaardag van je kind. Voor een RVA-uitkering bij voltijds tijdskrediet moet je kind doorgaans jonger dan 5 jaar zijn.'
+            : 'Dit tijdskrediet gaat in vóór de 8e verjaardag van je kind. Controleer ook de voorwaarden voor een uitkering.',
+        disability:
+          'Start ook een verlenging vóór de 21e verjaardag van je kind. Vraag na welke erkenning vereist is.',
+        minor:
+          'De periode moet vóór de 18e verjaardag beginnen. Dit kan voor je eigen kind of een kind dat bij je inwoont.',
+        family:
+          'De arts moet bevestigen dat je hulp nodig is. Vraag HR of je familieband in aanmerking komt.',
+        pall: 'Je begeleidt iemand in de laatste levensfase. De patiënt hoeft geen familielid te zijn.',
+        study:
+          'Controleer vooraf of je opleiding voldoende lesuren of studiepunten telt. Je moet ook je aanwezigheid aantonen.',
+      }[e.reason] || '';
+    note =
+      max === 1
+        ? 'Voor palliatieve zorg vraag je één maand aan. Je kunt één keer met een maand verlengen.'
+        : max
+          ? 'Voor dit motief duurt één aanvraag normaal 1 tot 3 maanden.'
+          : 'Voor dit motief vraag je normaal minstens ' + min + ' maanden per keer aan.';
+  }
+  if (t === 'care' || t === 'medical') {
+    note =
+      t === 'care'
+        ? 'Je neemt normaal ' + countText(h, 'maand', 'maanden') + ' of een veelvoud daarvan op.'
+        : 'Je kunt een nieuwe periode toevoegen als je meer tijd nodig hebt.';
+    due = 'Meld deze start normaal uiterlijk op ' + pretty(plus(s, -7)) + ' schriftelijk aan je werkgever.';
+  }
+  if (t === 'palliative') {
+    note =
+      'Het verlof begint normaal op de maandag na je schriftelijke melding. Een kortere meldingstermijn kan in overleg.';
+    if (wd(s) === 0) due = 'Meld deze start in de week van ' + periodLabel(plus(s, -7), plus(s, -1)) + '.';
+  }
+  if (['adopt', 'foster'].includes(t) && valid(e.event)) {
+    const limit = through(e.event, t === 'adopt' ? 2 : 12);
+    note = 'Gebruikelijke startperiode op basis van de inschrijving · ' + periodLabel(e.event, limit) + '.';
+    due =
+      'Meld deze start normaal uiterlijk op ' + pretty(shiftMonth(s, -1)) + ' schriftelijk aan je werkgever.';
+  }
+  if (!note && !due) return '';
+  const action =
+    z && z !== e.end && z >= MIN_DATE && planYear(yr(z))
+      ? btn(
+          'suggestEnd',
+          'Vul ' + pretty(z) + ' in voor ' + (interruption(t) ? countText(h, 'maand', 'maanden') : '6 weken'),
+          'inlineLink',
+          z,
+        )
+      : '';
+  return `<div class="suggestion">${esc(note)} ${action}${due ? small(esc(due)) : ''}</div>`;
 }
 
 // Opslag per profiel. Versie 3 behoudt de oorspronkelijke sleutels als herstelkopie.
@@ -2134,7 +2831,7 @@ const key = (p) => 'verlofSimulator_v3_' + p,
   RECENT = 'verlofSimulator_last',
   THEME = 'verlofSimulator_theme';
 let pc = 'PC200',
-  year = CY,
+  year = DEFAULT_YEAR,
   book,
   S,
   A,
@@ -2175,7 +2872,7 @@ function validateYear(p, y) {
       p.week.length === 7 &&
       p.week.every((v) => int(v, 1440)) &&
       sum(p.week) > 0,
-    'Controleer je standaarddag en rooster. Vul minstens één werkdag in.',
+    'Controleer je werkrooster. Je standaarddag en minstens één werkdag moeten meer dan 0:00 en maximaal 24:00 uur tellen.',
   );
   guard(
     Array.isArray(p.carry) &&
@@ -2194,7 +2891,10 @@ function validateYear(p, y) {
       p.order.length === 6 &&
       Object.keys(PRIOR).every((k) => p.order.includes(k)),
   );
-  guard(p.region !== 'fixed' || inYear(p.regionalDay, y), 'Kies een vaste gemeenschapsdag in dit jaar.');
+  guard(
+    p.region !== 'fixed' || inYear(p.regionalDay, y),
+    'Kies bij Feestdagen een datum voor de gemeenschapsdag in ' + y + '.',
+  );
   const h = holidays(y, p),
     assigned = new Set();
   guard(
@@ -2207,7 +2907,7 @@ function validateYear(p, y) {
     if (!r || r === 'flex') continue;
     guard(
       inYear(r, y) && p.week[wd(r)] && !h.marked[r] && !assigned.has(r),
-      'Elke vervangingsdag moet een andere werkdag in dit jaar zijn. Controleer ' + pretty(d) + '.',
+      'Kies voor ' + pretty(d) + ' een werkdag in ' + y + ' die nog geen feestdag of vervangingsdag is.',
     );
     assigned.add(r);
   }
@@ -2251,7 +2951,9 @@ function validateYear(p, y) {
 function checkEvent(e) {
   guard(
     safeId(e.id) && own(ABS, e.type) && validRange(e.start, e.end),
-    'Controleer de periode. Kies datums in chronologische volgorde, maximaal zes jaar.',
+    e.end < e.start
+      ? 'De einddatum ligt vóór de startdatum. Kies als einddatum ' + pretty(e.start) + ' of een latere dag.'
+      : 'Vul twee geldige datums in. Verdeel een periode langer dan zes jaar over meerdere delen.',
   );
   if (e.dates)
     guard(
@@ -2269,9 +2971,12 @@ function checkEvent(e) {
         e.pattern.length === 7 &&
           e.pattern.every((x) => x === 'work' || own(PART, x)) &&
           e.pattern.some((x) => x !== 'work'),
-        'Duid minstens één vrije dag of dagdeel aan.',
+        'Kies in het weekrooster minstens één werkdag waarop je een hele of halve dag verlof neemt.',
       );
-    guard(e.right == null || (Number.isFinite(e.right) && e.right >= 0), 'Controleer het resterende recht.');
+    guard(
+      e.right == null || (Number.isFinite(e.right) && e.right >= 0),
+      'Vul bij je resterende verlof een getal van 0 of meer in. Weet je het saldo niet? Laat het veld leeg.',
+    );
   }
   if (['birth', 'adopt', 'foster', 'maternal', 'fosterCare'].includes(e.type))
     guard(valid(e.event), 'Vul de gebeurtenisdatum in.');
@@ -2286,7 +2991,12 @@ function checkEvent(e) {
         int(e.minutes, 1440) &&
         e.minutes > 0 &&
         validYear(e.school),
-      'Vul een geldige duur per opleidingsdag en een schooljaar in.',
+      'Kies een schooljaar en vul het aantal uren per dag in. Gebruik bijvoorbeeld 2:30 voor twee uur en dertig minuten.',
+    );
+  if (e.type === 'study' && (e.courseStart || e.courseEnd))
+    guard(
+      valid(e.courseStart) && valid(e.courseEnd) && e.courseStart <= e.courseEnd,
+      'Controleer de datums op je opleidingsattest. De eerste dag moet op of vóór de laatste dag vallen.',
     );
   if (e.type === 'short')
     guard(
@@ -2404,6 +3114,7 @@ function legacy(raw, y, profile, s) {
   s.years[y] = p;
 }
 function active() {
+  if (!planYear(year)) year = DEFAULT_YEAR;
   S = book.scenarios.find((s) => s.id === book.active);
   A = annual(S, year);
   C = calculate(S, year);
@@ -2414,7 +3125,7 @@ function readPrefs() {
     const v = JSON.parse(localStorage.getItem(RECENT) || '{}');
     if (own(PC, v.pc) && validYear(v.year)) {
       pc = v.pc;
-      year = +v.year;
+      year = planYear(v.year) ? +v.year : DEFAULT_YEAR;
     }
     document.documentElement.dataset.theme = localStorage.getItem(THEME) === 'dark' ? 'dark' : 'light';
   } catch {}
@@ -2452,7 +3163,7 @@ function load(profile) {
       for (let k = 0; k < localStorage.length; k++) {
         const name = localStorage.key(k),
           m = name?.match(/^verlofSimulator_(\d{4})_(PC200|PC306)$/);
-        if (!m || m[2] !== pc || !validYear(m[1])) continue;
+        if (!m || m[2] !== pc || !planYear(m[1])) continue;
         try {
           legacy(localStorage.getItem(name), +m[1], pc, s);
           found = true;
@@ -2471,8 +3182,8 @@ function load(profile) {
   } catch (e) {
     damaged = snapshot !== null;
     unsafe = damaged
-      ? 'De opgeslagen versie kon niet veilig worden geopend. Ze blijft onaangeroerd.'
-      : 'Lokale opslag is niet toegankelijk.';
+      ? 'De opgeslagen planning is onleesbaar en blijft onaangeroerd. Download het origineel voor herstel. Bewaar nieuwe wijzigingen apart met Back-up.'
+      : 'Je browser blokkeert lokale opslag. Download een back-up vóór je dit venster sluit.';
   }
   active();
 }
@@ -2498,7 +3209,8 @@ function save() {
     } catch {}
   } catch {
     unsaved = true;
-    unsafe = 'Opslaan lukt niet. Je wijzigingen blijven voorlopig alleen in dit venster.';
+    unsafe =
+      'Opslaan lukt niet. Je wijzigingen staan alleen in dit venster. Download nu een back-up of maak opslagruimte vrij en probeer opnieuw.';
   }
 }
 function changeProfileNext(next) {
@@ -2514,7 +3226,7 @@ function storageStatus() {
     `<span class="dot"></span> ${unsafe || unsaved || stale ? 'Niet opgeslagen' : snapshot ? 'Lokaal bewaard' : 'Lokale planning'}`;
   $('storage').innerHTML =
     unsafe || unsaved || stale
-      ? `<div class="msg">${stale ? 'Een ander tabblad heeft dit profiel gewijzigd. Bewaar je eigen back-up vóór je herlaadt.' : esc(unsafe || 'Niet opgeslagen. Controleer de beschikbare opslagruimte.')} ${btn('backup', 'Back-up', 'sm')} ${stale ? btn('reload', 'Herlaad profiel', 'sm') : damaged ? '' : btn('retry', 'Opnieuw proberen', 'sm')}${damaged ? btn('original', 'Origineel bewaren', 'sm') : ''}</div>`
+      ? `<div class="msg">${stale ? 'Een ander tabblad heeft deze planning gewijzigd. Bewaar je eigen wijzigingen met Back-up. Herlaad daarna het profiel om de andere versie te openen.' : esc(unsafe || 'Niet opgeslagen. Controleer de beschikbare opslagruimte.')} ${btn('backup', 'Back-up', 'sm')} ${stale ? btn('reload', 'Herlaad profiel', 'sm') : damaged ? '' : btn('retry', 'Opnieuw proberen', 'sm')}${damaged ? btn('original', 'Origineel bewaren', 'sm') : ''}</div>`
       : '';
   for (const [profile, entry] of pendingProfiles)
     if (entry.unsaved)
@@ -2531,7 +3243,8 @@ function storageStatus() {
 function commit(s, msg, focusDate = '') {
   undo = { s: S, year, profile: pc };
   book.scenarios[book.scenarios.findIndex((x) => x.id === S.id)] = s;
-  if (focusDate) year = yr(focusDate);
+  if (focusDate && focusDate >= MIN_DATE) year = yr(focusDate);
+  else focusDate = '';
   finish(msg, focusDate);
 }
 function finish(msg, d = '') {
@@ -2594,8 +3307,13 @@ const opt = (o, x) =>
       ([v, n]) => `<option value="${esc(v)}" ${String(v) === String(x) ? 'selected' : ''}>${esc(n)}</option>`,
     )
     .join('');
-const field = (label, inside, h = '') =>
-  `<label class="field"><span>${label}</span>${inside}${h ? '<small>' + esc(h) + '</small>' : ''}</label>`;
+function field(label, inside, h = '') {
+  const id = inside.match(/\bid="([\w-]+)"/)?.[1];
+  const extra = h ? '<small>' + esc(h) + '</small>' : '';
+  if (id && HELP[id])
+    return `<div class="field"><span class="fieldTitle"><label for="${id}">${label}</label>${helpButton(id, label)}</span>${inside}${extra}</div>`;
+  return `<label class="field"><span class="fieldTitle">${label}</span>${inside}${extra}</label>`;
+}
 const input = (id, label, v = '', type = 'text', extra = '', hint = '') =>
   field(label, `<input id="${id}" type="${type}" value="${esc(v)}" ${extra}>`, hint);
 const timing = (id, label, v = '', hint = '') =>
@@ -2607,7 +3325,18 @@ const timing = (id, label, v = '', hint = '') =>
     'inputmode="decimal" autocomplete="off" placeholder="0:00" maxlength="9"',
     hint,
   );
-const dateField = (id, label, v = '') => input(id, label, v, 'date', 'min="1901-01-01" max="2198-12-31"');
+function dateField(id, label, val = '') {
+  const sameYear = ['payStart', 'payEnd', 'regionalDay'].includes(id) || id.startsWith('repl');
+  const reference = ['altEvent', 'actual', 'funeral', 'courseStart', 'courseEnd'].includes(id);
+  const min = sameYear ? first(year) : reference ? '1901-01-01' : MIN_DATE;
+  return input(
+    id,
+    label,
+    val,
+    'date',
+    'min="' + min + '" max="' + (sameYear ? last(year) : '2198-12-31') + '"',
+  );
+}
 const select = (id, label, o, v) => field(label, `<select id="${id}">${opt(o, v)}</select>`);
 const check = (id, t, v) =>
   `<label class="check"><input id="${id}" type="checkbox" ${v ? 'checked' : ''}>${esc(t)}</label>`;
@@ -2636,40 +3365,42 @@ function theme() {
 }
 function render() {
   $('pc').value = pc;
-  let ys = new Set([
-    ...Array.from({ length: 9 }, (_, i) => CY - 3 + i),
-    year,
-    ...book.scenarios.flatMap(involved),
-  ]);
+  const ys = new Set(
+    [
+      ...Array.from({ length: DEFAULT_YEAR - MIN_YEAR + 6 }, (_, i) => MIN_YEAR + i),
+      year,
+      ...book.scenarios.flatMap(visibleYears),
+    ].filter(planYear),
+  );
   $('year').innerHTML = opt(Object.fromEntries([...ys].map((y) => [y, y])), year);
   $('scenario').innerHTML = opt(Object.fromEntries(book.scenarios.map((s) => [s.id, s.name])), S.id);
   $('undo').disabled = !undo;
   $('settings').innerHTML = ic('sliders') + (A.ready ? 'Bewerk tellers' : 'Tellers instellen');
   const t = C.totals,
     stat = (icon, name, count, unit, detail) =>
-      `<div class="stat"><div class="key">${ic(icon)}${name}</div><div class="value">${count} <span>${unit}</span></div><div class="sub">${detail}</div></div>`;
+      `<div class="stat"><div class="key">${ic(icon)}${name}${helpButton({ clock: 'vacation', calendar: 'paid', layers: 'carried', leaf: 'free' }[icon], name)}</div><div class="value">${count} <span>${unit}</span></div><div class="sub">${detail}</div></div>`;
   $('stats').innerHTML =
     stat(
       'clock',
-      'Betaald over',
+      'Betaald verlof over',
       time(t.balance - t.expired),
       'uur',
-      num((t.balance - t.expired) / A.standard) + ' standaarddagen',
+      countText((t.balance - t.expired) / A.standard, 'standaarddag', 'standaarddagen'),
     ) +
-    stat('calendar', 'Betaald gepland', time(t.paid), 'uur', num(t.paidDays) + ' dagequivalenten') +
+    stat('calendar', 'Betaald gepland', time(t.paid), 'uur', nDays(t.paidDays) + ' betaald verlof') +
     stat(
       'layers',
-      'Overdracht over',
+      'Overgedragen',
       time(t.leftCarry - t.expired),
       'uur',
-      num((t.leftCarry - t.expired) / A.standard) + ' d · in betaald saldo',
+      nDays((t.leftCarry - t.expired) / A.standard) + ' in je saldo',
     ) +
-    stat('leaf', 'Volledig vrij', t.free, 'dagen', 'Incl. rust- en feestdagen');
+    stat('leaf', 'Volledig vrij', t.free, 'dagen', 'Ook weekends en feestdagen');
   let warnings = [];
   if (!A.ready)
     warnings.push(
       msg(
-        'Vul je beginsaldi in via <b>Tellers instellen</b>. Andere afwezigheden kun je al plannen.',
+        `<div class="firstUse"><span><b>Begin met je verlofuren voor ${year}.</b> Neem je jaarlijkse saldo over uit je HR-overzicht en controleer je werkrooster.</span>${btn('settings', 'Verlofuren invullen', 'sm')}</div>`,
         'info',
       ),
     );
@@ -2695,7 +3426,7 @@ function render() {
       );
   }
   $('notices').innerHTML = warnings.join('');
-  $('yearTitle').textContent = 'Jaaroverzicht ' + year;
+  $('yearTitle').innerHTML = 'Jaaroverzicht ' + year + helpButton('calendar', 'de kalender');
   $('months').innerHTML = opt(
     Object.fromEntries(Array.from({ length: 31 }, (_, i) => [i + 1, 'Dag ' + (i + 1)])),
     1,
@@ -2706,6 +3437,12 @@ function render() {
   storageStatus();
 }
 function renderModes() {
+  $('quickHelp').innerHTML =
+    mode === 'view'
+      ? 'Klik op een dag om verlof te plannen of te wijzigen. Kies <b>Periode</b> voor meerdere dagen.'
+      : '<b>Snel plannen · ' +
+        PART[mode] +
+        '</b> Klik op een werkdag om meteen verlof toe te voegen. Kies Details om eerst de uren te bekijken.';
   $('modes').innerHTML = Object.entries({ view: 'Details', full: 'Hele dag', am: 'VM', pm: 'NM' })
     .map(
       ([k, t]) =>
@@ -2737,10 +3474,8 @@ function setHint(d = pin) {
   $('hint').innerHTML = day
     ? `<b>${long(d)}</b> · ${esc(summary(day))}`
     : mode === 'view'
-      ? 'Kies een datum voor details en planning. Gebruik de pijltjestoetsen om te navigeren.'
-      : 'Snel plannen · ' +
-        PART[mode] +
-        ' met automatische tellerkeuze. Kies Details om een teller te kiezen.';
+      ? 'Beweeg over een dag om de werkuren te zien. Je kunt ook met de pijltjestoetsen navigeren en een dag openen met Enter.'
+      : 'De kalender kiest de teller automatisch. Voor een eigen keuze ga je terug naar Details.';
 }
 function focusDay(d, focus = true) {
   const b = $('d' + d);
@@ -2822,7 +3557,7 @@ function renderTable() {
   setHint();
 }
 function listEvents(all = false) {
-  return S.events
+  return visibleEvents(S)
     .filter((e) => all || C.byEvent[e.id])
     .sort((a, b) => a.start.localeCompare(b.start))
     .map((e) => {
@@ -2853,11 +3588,11 @@ function overview() {
     ['Kalenderdagen', t.calendar],
     ['Weekenddagen', t.weekends],
     ['Feest- en vervangingsdagen', t.holidays],
-    ['Werkdagen volgens rooster¹', t.work],
-    ['Met afwezigheid', t.absent],
-    ['Deels gewerkt', t.partial],
-    ['Met prestaties', t.worked],
-    ['Zonder prestaties', t.free],
+    ['Werkdagen¹', t.work],
+    ['Dagen met verlof', t.absent],
+    ['Deels vrij', t.partial],
+    ['Dagen waarop je werkt', t.worked],
+    ['Volledig vrije dagen', t.free],
     ['Te werken uren', time(t.workMin)],
   ];
   const alt = Object.entries(C.alt).map(([k, o]) => [
@@ -2867,7 +3602,7 @@ function overview() {
     time(o.min),
   ]);
   $('below').innerHTML =
-    `<section class="block"><div class="split"><h2>Betaald verlof</h2>${btn('settings', ic('sliders') + ' Bewerk tellers', 'sm')}</div>${table(['Teller', 'Begin', 'Gepland', 'Over'], rows)}${small('Uren in H:MM · Standaarddag ' + time(A.standard) + ' uur. Overdracht is inbegrepen in het totaal.' + (t.expired ? ' Waarvan ' + time(t.expired) + ' uur verstreken en niet meer beschikbaar.' : ''))}${A.carry.length ? small('Overgedragen · ' + time(t.transferred) + ' uur bij de start, ' + time(t.carry) + ' gepland en ' + time(t.leftCarry) + ' niet ingepland. Daarvan is ' + time(t.leftCarry - t.expired) + ' uur nog geldig.') : ''}${C.cal.pending.length ? msg('Controleer de vervanging van ' + C.cal.pending.map(short).join(', ') + '. ' + btn('holidays', 'Feestdagen instellen', 'sm')) : ''}
+    `<section class="block"><div class="split"><h2>Betaald verlof</h2>${btn('settings', ic('sliders') + (A.ready ? ' Bewerk tellers' : ' Tellers instellen'), 'sm')}</div>${table(['Teller', 'Begin', 'Gepland', 'Over'], rows)}${small('Je ziet uren en minuten. Eén standaarddag duurt ' + time(A.standard) + ' uur. Overgedragen uren zijn inbegrepen.' + (t.expired ? ' Waarvan ' + time(t.expired) + ' uur verstreken en niet meer beschikbaar.' : ''))}${A.carry.length ? small('Overgedragen · ' + time(t.transferred) + ' uur bij de start, ' + time(t.carry) + ' gepland en ' + time(t.leftCarry) + ' niet ingepland. Daarvan is ' + time(t.leftCarry - t.expired) + ' uur nog geldig.') : ''}${C.cal.pending.length ? msg('Op ' + C.cal.pending.map(short).join(', ') + ' valt een feestdag op een dag waarop je al vrij bent. Kies de vervanging die je werkgever afsprak. ' + btn('holidays', 'Feestdagen instellen', 'sm')) : ''}
  <details><summary>Geplande betaalde dagen (${new Set(A.paid.map((a) => a.date)).size})</summary>${
    A.paid.length
      ? A.paid
@@ -2880,19 +3615,189 @@ function overview() {
          .join('')
      : small('Selecteer een werkdag in de kalender.')
  }</details></section>
- <section class="block"><h2>Jaar in cijfers</h2><div class="counts">${general.map(([n, x]) => `<div><strong>${x}</strong><span>${n}</span></div>`).join('')}</div>${small('¹ Na aftrek van ' + t.weekHolidays + ' feestdag(en) op een werkdag. Weekends en feestdagen kunnen samenvallen. Elke datum telt maar één keer mee bij volledig vrij.')}<hr><div class="split"><h2>Andere afwezigheden</h2>${btn('alt', ic('plus') + ' Toevoegen', 'sm')}</div>${alt.length ? table(['Regeling', 'Datums', 'Dag-eq.', 'Uren'], alt) + small('Een dag-equivalent is het afwezige deel van de werkdag. Het is geen berekening van wettelijke maanden.') + listEvents() : small('Voeg een dag, periode of terugkerende onderbreking toe. Je gewone verlofsaldo blijft behouden.')}${
-   Object.keys(S.schools).length
+ <section class="block"><h2>Jaar in cijfers</h2><div class="counts">${general.map(([n, x]) => `<div><strong>${x}</strong><span>${n}</span></div>`).join('')}</div>${small('¹ Werkdagen volgens je rooster, zonder feestdagen. Een dag met een halve dag verlof telt ook als werkdag. Bij Volledig vrij telt elke datum maar één keer.')}<hr><div class="split"><h2>Andere afwezigheden</h2>${btn('alt', ic('plus') + ' Toevoegen', 'sm')}</div>${alt.length ? table(['Regeling', 'Datums', 'Dagen', 'Uren'], alt) + small('Datums telt op hoeveel dagen je verlof neemt. Bij Dagen tellen twee halve dagen samen als één dag.') + listEvents() : small('Plan hier bijvoorbeeld ouderschapsverlof of een opleiding. Je gewone vakantie-uren blijven beschikbaar.')}${
+   Object.keys(S.schools).some((y) => +y >= MIN_YEAR - 1)
      ? table(
          ['Schooljaar', 'Saldo', 'Gepland', 'Over'],
-         Object.entries(S.schools).map(([y, n]) => [
-           schoolName(y),
-           time(n),
-           time(counts.school[y] || 0),
-           time(n - (counts.school[y] || 0)),
-         ]),
+         Object.entries(S.schools)
+           .filter(([y]) => +y >= MIN_YEAR - 1)
+           .map(([y, n]) => [
+             schoolName(y),
+             time(n),
+             time(counts.school[y] || 0),
+             time(n - (counts.school[y] || 0)),
+           ]),
        )
      : ''
  }</section>`;
+}
+
+// Korte uitleg naast de velden. De bediening werkt met muis, toetsenbord en aanraking.
+const HELP = {
+  pc: 'Je paritair comité bepaalt welk standaardrooster de kalender voorstelt. Je vindt het nummer op je loonfiche. Elk profiel heeft zijn eigen planning.',
+  scenario:
+    'Een scenario is een aparte versie van je planning. Kies Beheer en dan Dupliceren om iets uit te proberen zonder je eerste planning te wijzigen.',
+  vacation:
+    'Dit zijn de betaalde verlofuren die je dit jaar nog kunt gebruiken, inclusief je overgedragen uren. Verlopen uren tellen niet mee.',
+  paid: 'Hier zie je alleen je geplande betaalde vakantie. Bij een halve dag telt de helft van je werkuren voor die dag. Twee halve dagen tellen samen als één dag, ook als je op die twee dagen anders werkt.',
+  carried:
+    'Dit zijn de nog geldige uren uit vorige jaren. Voeg ze toe bij Bewerk tellers. De kalender gebruikt standaard eerst het saldo dat het snelst vervalt.',
+  free: 'Een dag is volledig vrij als je geen uren meer hoeft te werken. Een feestdag in het weekend telt maar één keer. Een halve vrije dag telt hier niet mee.',
+  calendar:
+    'Klik op een dag om verlof te plannen of te wijzigen. Met Hele dag, VM of NM plan je sneller. VM is de voormiddag, NM de namiddag. Klik op Details om weer eerst te controleren.',
+  'bal-stat':
+    'Vul het volledige aantal uren wettelijke vakantie voor dit jaar in. Neem dit over uit je HR-overzicht. Voor 20 dagen van 7 uur en 36 minuten vul je 152:00 in.',
+  'bal-sen':
+    'Dit is extra verlof op basis van je dienstjaren. Vul alleen de uren in die je werkgever aan jou heeft toegekend.',
+  'bal-rep':
+    'Vul hier alleen uren in waarvoor je zelf een vervangingsdag mag kiezen. Een vaste vervangingsdag stel je hieronder in bij Feestdagen.',
+  'bal-reg':
+    'Vul hier alleen de uren van een vrij te kiezen gemeenschapsdag in. Kies voor een vaste datum de regeling onder Feestdagen.',
+  'bal-q1':
+    'ADV betekent arbeidsduurvermindering. Verdeel de toegekende uren over de kwartalen volgens je HR-overzicht. Q1 is januari tot en met maart.',
+  'bal-q2':
+    'Hier komen de ADV-uren van april tot en met juni. Tel de uren van andere kwartalen niet opnieuw mee.',
+  'bal-q3':
+    'Hier komen de ADV-uren van juli tot en met september. Tel de uren van andere kwartalen niet opnieuw mee.',
+  'bal-q4':
+    'Hier komen de ADV-uren van oktober tot en met december. Je kunt onder Volgorde instellen vanaf wanneer je die uren mag gebruiken.',
+  standard:
+    'Een standaarddag dient om dagen naar uren om te rekenen. Bij het boeken telt het aantal werkuren op de gekozen dag.',
+  region:
+    'Kies wat je werkgever heeft afgesproken. Een vaste vrije dag kost geen verlofuren. Mag je de dag vrij kiezen? Kies dan Vrij te plannen uren en vul de teller bovenaan in.',
+  carry:
+    'Je werkgever bepaalt welke uren je mag meenemen. Maak voor elke combinatie van herkomst en vervaldatum een aparte teller. Je kunt de uren ook op de vervaldatum zelf gebruiken.',
+  source:
+    'Bij Automatisch volgt de kalender je volgorde in Bewerk tellers. Kies je zelf één teller, dan moeten alle geselecteerde uren daarop beschikbaar zijn.',
+  part: 'Een dagdeel is de helft van je geplande werkuren. Heb je al een deel van de dag verlof? Met Overige werkuren vul je het resterende deel aan.',
+  altForm:
+    'Een onderbreking is tijd waarin je tijdelijk niet werkt. Bij 1/5 minder werken werk je normaal vier van vijf gelijke dagen. Bij 1/10 minder werken ben je een halve dag per week vrij.',
+  right:
+    'Vul alleen in hoeveel verlof je bij de start van deze periode nog mag opnemen in de gekozen vorm. Gebruik bijvoorbeeld 5 maanden bij 1/5 ouderschapsverlof. Laat dit leeg als je het niet weet.',
+  school:
+    'Een schooljaar loopt van september tot en met augustus. Kies het schooljaar waaraan de opleiding is gekoppeld. De uren van hetzelfde schooljaar delen één saldo.',
+  studyLimit:
+    'Vul het totale recht aan het begin van het schooljaar in. De kalender trekt de uren uit alle geboekte periodes zelf af. Wijzigingen gelden voor dit hele schooljaar in dit scenario.',
+  studyHours:
+    'Geef de duur voor één opleidingsdag. Bij 2:30 op drie dagen plan je samen 7:30 uur. Maak een aparte selectie voor dagen met een andere duur.',
+  pre: 'De laatste week vóór de verwachte bevalling is verplicht. Kies hoeveel extra weken je voordien wilt opnemen. De kalender telt de resterende weken na de geboorte mee.',
+  expected:
+    'Je kunt nu al plannen met de verwachte datum. Vul na de geboorte de werkelijke datum in en controleer de gekozen dagen opnieuw.',
+  offset:
+    'Kies waar de opleidingsuren in je werkdag vallen. De namiddag begint in deze simulatie halverwege je geplande uren.',
+  week: 'Kies wanneer je verlof neemt. Bij Werk volg je je gewone rooster. Bij Vrij neem je die hele werkdag verlof. VM en NM maken alleen dat dagdeel vrij.',
+};
+const helpButton = (id, label) =>
+  HELP[id]
+    ? `<button type="button" class="infoBtn" data-help="${id}" aria-label="Meer uitleg over ${esc(label)}" aria-expanded="false"><span aria-hidden="true">i</span></button>`
+    : '';
+let helpAnchor = null,
+  tipLocked = false,
+  hideHandle;
+function hideHelp() {
+  clearTimeout(hideHandle);
+  if (helpAnchor) {
+    helpAnchor.setAttribute('aria-expanded', 'false');
+    helpAnchor.removeAttribute('aria-describedby');
+  }
+  $('helpTip')?.remove();
+  helpAnchor = null;
+  tipLocked = false;
+}
+function showHelp(b, lock = false) {
+  if (!b) return;
+  if (helpAnchor === b) {
+    clearTimeout(hideHandle);
+    if (lock) tipLocked = true;
+    return;
+  }
+  hideHelp();
+  helpAnchor = b;
+  tipLocked = lock;
+  const tip = document.createElement('div');
+  tip.id = 'helpTip';
+  tip.setAttribute('role', 'tooltip');
+  tip.textContent = HELP[b.dataset.help];
+  (dialog.open ? dialog : document.body).append(tip);
+  b.setAttribute('aria-expanded', 'true');
+  b.setAttribute('aria-describedby', 'helpTip');
+  const r = b.getBoundingClientRect(),
+    width = tip.offsetWidth,
+    h = tip.offsetHeight;
+  const l = Math.max(9, Math.min(innerWidth - width - 9, r.left + r.width / 2 - width / 2));
+  const top = r.bottom + 8 + h < innerHeight - 8 ? r.bottom + 8 : Math.max(8, r.top - h - 8);
+  tip.style.left = l + 'px';
+  tip.style.top = top + 'px';
+}
+document.addEventListener('pointerover', (e) => {
+  if (e.pointerType === 'touch') return;
+  if (e.target.closest('#helpTip')) clearTimeout(hideHandle);
+  const b = e.target.closest('[data-help]');
+  if (b && (!tipLocked || helpAnchor === b)) showHelp(b);
+});
+document.addEventListener('pointerout', (e) => {
+  if (e.pointerType !== 'touch' && helpAnchor && !tipLocked && e.target.closest('[data-help],#helpTip')) {
+    clearTimeout(hideHandle);
+    hideHandle = setTimeout(hideHelp, 200);
+  }
+});
+document.addEventListener('focusin', (e) => {
+  const b = e.target.closest('[data-help]');
+  if (b && b.matches(':focus-visible')) showHelp(b);
+  else if (!b) hideHelp();
+});
+document.addEventListener('focusout', (e) => {
+  if (helpAnchor === e.target) hideHelp();
+});
+document.addEventListener(
+  'click',
+  (e) => {
+    const b = e.target.closest('[data-help]');
+    if (b) {
+      if (helpAnchor === b && tipLocked) hideHelp();
+      else showHelp(b, true);
+    } else if (!e.target.closest('#helpTip')) hideHelp();
+  },
+  true,
+);
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (e.key === 'Escape' && helpAnchor) {
+      e.preventDefault();
+      e.stopPropagation();
+      hideHelp();
+    }
+  },
+  true,
+);
+document.addEventListener('scroll', hideHelp, true);
+window.addEventListener('resize', hideHelp);
+
+// Alleen fouten in het formulier markeren. Een waarschuwing over een regeling blijft zichtbaar als advies.
+function markError(el, text) {
+  if (el) {
+    el.setAttribute('aria-invalid', 'true');
+    el.setAttribute('aria-describedby', 'problem');
+    el.closest('details')?.setAttribute('open', '');
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'nearest' });
+  }
+  fail(text);
+}
+function safeMessage(error) {
+  return error?.name === 'Error' && error.message
+    ? error.message
+    : 'Dat lukte niet. Controleer de ingevulde datums en uren en probeer opnieuw.';
+}
+function submitState(note = '', blocked = true) {
+  const out = $('formNote');
+  if (out) {
+    out.textContent = note;
+    out.classList.remove('caution');
+    out.classList.toggle('blocked', blocked);
+  }
+  if ($('submit')) $('submit').disabled = blocked;
 }
 
 // Dialoogvensters werken met een concept. Alleen bevestigde wijzigingen gaan naar de opslag.
@@ -2905,8 +3810,17 @@ let accept = null,
   readyAction = null;
 function problem(s = '') {
   $('problem').textContent = s;
+  if (!s)
+    $('content')
+      .querySelectorAll('[aria-describedby="problem"]')
+      .forEach((el) => {
+        el.removeAttribute('aria-invalid');
+        el.removeAttribute('aria-describedby');
+      });
 }
 function show(title, html, go = '', handler = null, cls = '', extra = '') {
+  hideHelp();
+  $('formNote').textContent = '';
   const opened = dialog.open;
   if (!opened) previousFocus = document.activeElement;
   dirty = false;
@@ -2927,6 +3841,7 @@ function show(title, html, go = '', handler = null, cls = '', extra = '') {
   else $('close').focus({ preventScroll: true });
 }
 function closeModal() {
+  hideHelp();
   dirty = false;
   onInput = null;
   onChange = null;
@@ -2952,7 +3867,7 @@ $('form').addEventListener('submit', (e) => {
   try {
     accept?.();
   } catch (err) {
-    problem(err.message);
+    problem(safeMessage(err));
   }
 });
 $('form').addEventListener('input', (e) => {
@@ -2962,14 +3877,14 @@ $('form').addEventListener('input', (e) => {
   try {
     onInput?.(e.target);
   } catch (err) {
-    problem(err.message);
+    problem(safeMessage(err));
   }
 });
 $('form').addEventListener('change', (e) => {
   try {
     onChange?.(e.target);
   } catch (err) {
-    problem(err.message);
+    problem(safeMessage(err));
   }
 });
 $('form').addEventListener('focusin', (e) => {
@@ -2979,14 +3894,13 @@ $('form').addEventListener('focusin', (e) => {
 function readTime(id, blank = true) {
   const m = parseTime(v(id), blank);
   if (!int(m)) {
-    const el = $(id);
-    el.setAttribute('aria-invalid', 'true');
-    el.closest('details')?.setAttribute('open', '');
-    el.focus();
-    fail(
-      'Ongeldige duur bij ' +
-        el.closest('label').querySelector('span').textContent +
-        '. Gebruik H:MM, bijvoorbeeld 7:36 of 152:00.',
+    const el = $(id),
+      name = el.closest('.field').querySelector('.fieldTitle').firstChild.textContent;
+    markError(
+      el,
+      'Ongeldige duur bij “' +
+        name +
+        '”. Vul uren en twee cijfers voor de minuten in, bijvoorbeeld 7:36. De minuten lopen van 00 tot 59.',
     );
   }
   return m;
@@ -3002,29 +3916,29 @@ function editSettings(tab = '') {
     .join('');
   show(
     'Verloftellers · ' + year,
-    `<p class="sub">${pc === 'PC200' ? 'Holding · PC 200' : 'Verzekeren · PC 306'} · ${esc(S.name)}. Vul je beginsaldi voor het hele jaar in. Trek de geplande dagen niet zelf af.</p>
- <h3>Betaalde uren</h3>${small('Gebruik uren en minuten, bv. 7:36 of 7,36. Een heel getal betekent uren. Leeg is nul.')}
+    `<p class="sub">${pc === 'PC200' ? 'Holding · PC 200' : 'Verzekeren · PC 306'} · ${esc(S.name)}. Vul per teller het totale aantal uren in dat je dit jaar mag opnemen. De kalender trekt de geplande uren zelf af.</p>
+ <h3>Betaalde uren</h3>${small('Schrijf 7 uur en 36 minuten als 7:36 of 7,36. Vul voor 20 uur gewoon 20 in. Lege velden tellen als nul.')}
  ${grid(normal, 4)}<div class="tile split"><b id="balanceTotal"></b><span id="stdPreview" class="sub"></span></div>
- <div class="split"><h3>Overgedragen verlof</h3>${btn('addCarry', ic('plus') + ' Saldo toevoegen', 'sm')}</div>
- ${small('Niet elk type verlof mag je overdragen. Vraag HR naar je recht en de uiterste datum. Die datum telt mee en geldt per saldo.')}
+ <div class="split"><h3 class="withHelp">Overgedragen verlof${helpButton('carry', 'overgedragen verlof')}</h3>${btn('addCarry', ic('plus') + ' Saldo toevoegen', 'sm')}</div>
+ ${small('Heb je uren van vorig jaar die je nog mag gebruiken? Voeg elk saldo apart toe. Vraag HR tot welke datum je die uren mag opnemen.')}
  <div id="carryRows"></div>
  <details id="workSetting"><summary>Werkrooster &amp; standaarddag</summary>
  ${grid(timing('standard', 'Eén standaarddag', time(p.standard), 'Voor aantallen in dagen') + `<div class="row">${btn('weekdays', 'Vul ma–vr in', 'sm')}</div>`)}
  <div class="week">${values(7, (i) => timing('weekday' + i, days[i].slice(0, 2).toUpperCase(), time(p.week[i])))}</div>
- ${small('Zet niet-gewerkte dagen op 0:00. Een dagdeel is de helft van de geplande werkduur. Controleer het voorgestelde rooster met HR. Wijzigingen gelden voor dit hele kalenderjaar.')}<div id="weekTotal"></div>
+ ${small('Vul per dag je gewone werkuren in. Zet vrije dagen op 0:00. Dit rooster geldt voor het hele jaar. Tijdelijk minder werken? Kies daarvoor Alternatieve verlofopties.')}<div id="weekTotal"></div>
  </details>
  <details id="holidaySetting" ${tab ? 'open' : ''}><summary>Feestdagen &amp; vervangingen</summary>
  ${grid(select('region', 'Gemeenschapsdag', REG, p.region) + `<div id="customRegion">${dateField('regionalDay', 'Vaste datum', p.regionalDay)}</div>`)}
- ${small('Kies voor elke feestdag op een roostervrije dag de afgesproken regeling. Vul hierboven alleen de uren van vrij te plannen vervangingen in. Een vaste datum is al vrij. Controleer deeltijdse roosters en afspraken met HR.')}
+ ${small('Valt een feestdag op een dag waarop je al vrij bent? Kies hieronder wat je werkgever heeft afgesproken. Bij een vaste vervangingsdag laat je de bijbehorende uren uit de teller bovenaan.')}
  <div id="repRows"></div>${small(source('holidays', 'FOD Werkgelegenheid') + ' · ' + source('regional', 'PC 306'))}
  </details>
  <details><summary>Volgorde &amp; gebruik van tellers</summary>
- ${small('Deze volgorde is je voorkeur voor nieuwe boekingen. Reeds geplande dagen houden hun oorspronkelijke teller.')}
+ ${small('De kalender gebruikt eerst de bovenste teller. Verplaats een teller met de pijltjes. Je eerdere boekingen blijven ongewijzigd.')}
  <div id="rank"></div>
  ${check('split', 'Combineer verschillende tellers als één saldo niet volstaat', p.split)}
  ${check('quarter', 'ADV pas beschikbaar vanaf het bijbehorende kwartaal', p.quarter)}
  ${small('Standaard zijn alle ADV-uren vanaf januari beschikbaar t/m december. Controleer je afspraken. Combinaties en halve wettelijke dagen zijn niet altijd toegestaan. ' + source('paid'))}</details>`,
-    'Tellers opslaan',
+    'Verlofuren opslaan',
     saveSettings,
     'wide',
   );
@@ -3103,11 +4017,11 @@ function carryRow(c) {
   return `<div class="tile" data-cid="${esc(c.id)}"><div class="split"><b>Overdracht <span class="sub carryEq"></span></b>${btn('delCarry', ic('trash') + ' Verwijder', 'sm danger', c.id)}</div>${grid(
     field('Type', `<select class="ctype">${opt(CARRY, c.type)}</select>`) +
       field(
-        'Jaar van oorsprong',
+        'Uit welk jaar?',
         `<input type="number" class="origin" min="1901" max="${year - 1}" value="${esc(c.origin)}">`,
       ) +
       field(
-        'Uiterste opnamedatum',
+        'Te gebruiken tot en met',
         `<input type="date" class="expiry" min="${first(year)}" value="${esc(c.end)}">`,
       ) +
       field(
@@ -3126,22 +4040,41 @@ function drawCarry() {
   $('carryRows').innerHTML = formState.carry.map(carryRow).join('');
 }
 function collectCarry(p) {
-  return [...$('carryRows').children].map((r) => {
+  return [...$('carryRows').children].map((r, index) => {
+    const name = 'Overdracht ' + (index + 1) + ' · ';
     const get = (k) => r.querySelector('.' + k).value.trim(),
       unit = get('unit'),
       value = get('amount'),
       days = dec(value);
     let min = unit === 'hours' ? parseTime(value, false) : Math.round(days * p.standard);
-    guard(
-      (unit === 'hours' || /^\d+(?:[,.]\d{1,3})?$/.test(value)) && int(min) && min > 0,
-      'Vul per overdracht een positief aantal uren of dagen in.',
-    );
+    if (!(unit === 'hours' || /^\d+(?:[,.]\d{1,3})?$/.test(value)) || !int(min) || min < 1)
+      markError(
+        r.querySelector('.amount'),
+        name +
+          (unit === 'hours'
+            ? 'Vul meer dan 0 uur in, bijvoorbeeld 7:36.'
+            : 'Vul meer dan 0 dagen in, bijvoorbeeld 2,5.'),
+      );
     const origin = +get('origin'),
       end = get('expiry');
-    guard(
-      validYear(origin) && origin < year && valid(end) && end >= first(year),
-      'Vul per overdracht een eerder jaar en een geldige uiterste opnamedatum in.',
-    );
+    if (!validYear(origin) || origin >= year)
+      markError(
+        r.querySelector('.origin'),
+        name +
+          'Kies het jaar waarin je die uren kreeg, bijvoorbeeld ' +
+          (year - 1) +
+          '. Het moet vóór ' +
+          year +
+          ' liggen.',
+      );
+    if (!valid(end) || end < first(year))
+      markError(
+        r.querySelector('.expiry'),
+        name +
+          'Vul de laatste dag in waarop je dit verlof mag opnemen. Die datum moet op of na 1 januari ' +
+          year +
+          ' liggen.',
+      );
     return { id: r.dataset.cid, type: get('ctype'), origin, end, unit, value, min, note: get('note') };
   });
 }
@@ -3177,7 +4110,7 @@ function replaceRows() {
       return grid(
         field(
           short(d) + ' · ' + esc(h.marked[d]),
-          `<select id="remode${d}" data-day="${d}">${opt({ '': 'Nog te controleren', fixed: 'Vaste vervangingsdag', flex: 'Vrij te kiezen / zelf verrekend' }, isFixed ? 'fixed' : r)}</select>`,
+          `<select id="remode${d}" data-day="${d}">${opt({ '': 'Nog te controleren', fixed: 'Vaste vervangingsdag', flex: 'Zelf te kiezen of al verrekend' }, isFixed ? 'fixed' : r)}</select>`,
         ) + (isFixed ? dateField('repl' + d, 'Vervangingsdatum', valid(r) ? r : '') : ''),
       );
     })
@@ -3187,6 +4120,22 @@ function saveSettings() {
   const p = clone(formState);
   p.standard = readTime('standard', false);
   p.week = p.week.map((_, i) => readTime('weekday' + i));
+  if (!p.standard || p.standard > 1440)
+    markError(
+      $('standard'),
+      'Een standaarddag moet tussen 0:01 en 24:00 uur duren. Vul bijvoorbeeld 7:36 in.',
+    );
+  const longDay = p.week.findIndex((n) => n > 1440);
+  if (longDay !== -1)
+    markError(
+      $('weekday' + longDay),
+      'Je hebt op ' + days[longDay] + ' meer dan 24 uur ingevuld. Vul je gewone werkuren voor die dag in.',
+    );
+  if (!sum(p.week))
+    markError(
+      $('weekday0'),
+      'Je rooster bevat geen werkuren. Vul bij minstens één weekdag in hoeveel uur je werkt.',
+    );
   p.region = v('region');
   p.regionalDay = v('regionalDay');
   p.quarter = $('quarter').checked;
@@ -3199,6 +4148,22 @@ function saveSettings() {
   let marked = holidays(year, p).marked;
   for (let d of Object.keys(marked))
     if (!p.week[wd(d)] && formState.replace[d]) p.replace[d] = formState.replace[d];
+  if (p.region === 'fixed' && !inYear(p.regionalDay, year))
+    markError($('regionalDay'), 'Kies voor de gemeenschapsdag een datum in ' + year + '.');
+  const chosen = new Set();
+  for (const [d, r] of Object.entries(p.replace)) {
+    if (r === 'flex') continue;
+    if (!inYear(r, year) || !p.week[wd(r)] || marked[r] || chosen.has(r))
+      markError(
+        $('repl' + d),
+        'Voor ' +
+          short(d) +
+          ' ontbreekt een geldige vervangingsdag. Kies een werkdag in ' +
+          year +
+          ' die nog geen feestdag of vervangingsdag is.',
+      );
+    chosen.add(r);
+  }
   validateYear(p, year);
   const affected = Object.keys(marked).filter((d) => !p.week[wd(d)]);
   if (p.initial.rep && affected.length && affected.every((d) => valid(p.replace[d])))
@@ -3237,7 +4202,11 @@ function saveSettings() {
     const result = allocate(bag, a.date, a.to - a.from, 'auto', p.split);
     guard(
       !result.left,
-      'Onvoldoende geldig saldo op ' + pretty(a.date) + '. Pas de tellers aan of verwijder eerst de boeking.',
+      'Onvoldoende geldig saldo voor ' +
+        pretty(a.date) +
+        '. Je komt ' +
+        time(result.left) +
+        ' uur tekort voor deze boeking. Verhoog het saldo of wijzig eerst het geplande verlof op die dag.',
     );
     const before = debitText(a);
     a.slices = result.slices;
@@ -3261,8 +4230,16 @@ function saveSettings() {
 // Betaald verlof. Eerst alle datums controleren, dan de volledige wijziging opslaan.
 function payment(s, y, start, end, part, sourceId = 'auto', editing = '', skip = false) {
   guard(
-    validRange(start, end) && inYear(start, y) && inYear(end, y),
-    'Kies een geldige periode binnen ' + y + '.',
+    planYear(y) && valid(start) && valid(end),
+    'Vul de start- en einddatum in. Je kunt plannen vanaf 1 januari 2027.',
+  );
+  guard(
+    inYear(start, y) && inYear(end, y),
+    'Kies twee datums in ' + y + '. Loopt je vakantie over Nieuwjaar? Plan elk kalenderjaar apart.',
+  );
+  guard(
+    start <= end,
+    'De einddatum ligt vóór de startdatum. Kies ' + pretty(start) + ' of later als einddatum.',
   );
   const copy = clone(s),
     p = editable(copy, y),
@@ -3301,26 +4278,49 @@ function payment(s, y, start, end, part, sourceId = 'auto', editing = '', skip =
       issues.push({
         d,
         text:
-          'Deze uren zijn al gepland als ' +
+          'Je hebt al ' +
           who +
-          '. Kies een vrij dagdeel of pas de bestaande planning aan.',
+          ' op dit tijdstip. ' +
+          (start !== end
+            ? 'Vink aan dat je bezette dagen wilt overslaan of wijzig de periode.'
+            : 'Kies een vrij dagdeel of wijzig eerst het bestaande verlof.'),
       });
       continue;
     }
     const past = c.bag.ordered.some((b) => b.carry && b.end < d && remain(b) > 0);
     if (past)
       warnings.add(
-        'Een overdracht is op deze datum verstreken en wordt overgeslagen. Kies zo nodig een andere teller.',
+        'Een deel van je overgedragen verlof is op deze datum vervallen. De kalender gebruikt alleen uren die nog geldig zijn.',
       );
     const result = allocate(c.bag, d, to - from, sourceId, p.split);
     if (result.left) {
       const expired = sourceId !== 'auto' && !openAt(c.bag.all[sourceId], d);
+      const fund = c.bag.all[sourceId],
+        need = to - from;
+      const eligible = (sourceId === 'auto' ? c.bag.ordered : [fund]).filter((b) => openAt(b, d));
+      const possible = p.split ? sum(eligible, remain) : Math.max(0, ...eligible.map(remain));
+      const daysplit = part === 'full' && possible >= day.m - mid(day.m);
+      const detail =
+        fund && d > fund.end
+          ? 'Deze teller is vervallen op ' + pretty(fund.end) + '.'
+          : fund
+            ? 'Deze teller is pas beschikbaar vanaf ' + pretty(fund.start) + '.'
+            : 'Deze teller is niet beschikbaar.';
       const message = expired
-        ? 'Deze teller is niet geldig op deze datum. Kies een andere teller.'
-        : (past ? 'Verstreken overdracht telt niet mee. ' : '') +
-          'Je komt ' +
-          time(result.left) +
-          ' uur tekort voor deze keuze. Kies een andere teller, een kortere periode of een dagdeel.';
+        ? detail + ' Kies een andere teller of een andere datum.'
+        : (past ? 'Vervallen uren tellen niet mee. ' : '') +
+          'Je hebt ' +
+          time(need) +
+          ' uur nodig en kunt ' +
+          time(possible) +
+          ' uur gebruiken. Je komt ' +
+          time(need - possible) +
+          ' uur tekort. ' +
+          (daysplit
+            ? 'Kies een halve dag of een andere teller.'
+            : !p.split && sourceId === 'auto'
+              ? 'Kies een andere dag of sta het combineren van tellers toe bij Bewerk tellers.'
+              : 'Kies een andere teller of controleer je beginsaldo.');
       issues.push({ d, text: message });
       continue;
     }
@@ -3345,7 +4345,12 @@ function payment(s, y, start, end, part, sourceId = 'auto', editing = '', skip =
     newItems.push(item);
   }
   guard(!issues.length, describeIssues(issues));
-  guard(newItems.length, 'Er zijn geen vrije werkuren in deze selectie.');
+  guard(
+    newItems.length,
+    excluded.length
+      ? 'Alle gekozen werkdagen zijn al bezet. Kies andere dagen of wijzig het bestaande verlof.'
+      : 'Op deze dagen hoef je volgens je rooster niet te werken. Kies een werkdag buiten de feestdagen.',
+  );
   return {
     s: copy,
     c,
@@ -3403,11 +4408,15 @@ function showDay(d, part = '', editing = '', range = false, notice = '') {
       ? 'keep'
       : a?.part || part || (!range && slots.length === 1 && day.free < day.m ? 'rest' : 'full');
   const existing = a && a.slices.length === 1 ? a.slices[0].id : 'auto';
-  let options = { auto: 'Automatisch · volgens voorkeur' };
+  let options = { auto: 'Automatisch volgens je volgorde' };
   for (const b of C.bag.ordered) {
     const n = remain(b) + (a?.slices.find((i) => i.id === b.id)?.min || 0);
     if (!n && !b.carry) continue;
-    options[b.id] = labelOf(b) + ' · ' + time(n) + (openAt(b, d) ? '' : ' · niet geldig');
+    options[b.id] =
+      labelOf(b) +
+      ' · ' +
+      time(n) +
+      (range || openAt(b, d) ? '' : b.end < d ? ' · vervallen' : ' · nog niet beschikbaar');
   }
   const extra = btn('dayAlt', ic('plus') + ' Ander verlof', '', d);
   if (!day.free && !range && !editing) {
@@ -3429,7 +4438,10 @@ function showDay(d, part = '', editing = '', range = false, notice = '') {
     show(
       long(d),
       html +
-        msg('Stel eerst je beginsaldi in om betaald verlof te plannen.', 'info') +
+        msg(
+          'Vul eerst je verlofuren voor ' + year + ' in. Daarna kun je op deze dag betaald verlof plannen.',
+          'info',
+        ) +
         btn('settings', 'Tellers instellen', 'primary'),
       '',
       null,
@@ -3451,7 +4463,7 @@ function showDay(d, part = '', editing = '', range = false, notice = '') {
     `<hr><h3>${a ? 'Opname wijzigen' : 'Betaald verlof plannen'}</h3>` +
     (range ? grid(dateField('payStart', 'Van', d) + dateField('payEnd', 'Tot en met', d)) : '') +
     grid(select('part', 'Duur', parts, duration) + select('source', 'Verlofteller', options, existing)) +
-    (range ? check('skipPaid', 'Sla conflicterende werkdagen over', false) : '') +
+    (range ? check('skipPaid', 'Sla dagen met overlappend verlof over', false) : '') +
     '<div id="preview" aria-live="polite"></div>';
   function preview() {
     const target = $('preview');
@@ -3471,17 +4483,19 @@ function showDay(d, part = '', editing = '', range = false, notice = '') {
         .map((b) => [b, sum(r.newItems, (a) => a.slices.find((i) => i.id === b.id)?.min || 0)])
         .filter((x) => x[1]);
       target.innerHTML =
-        `<div class="tile"><b>${r.newItems.length} werkdag(en) · ${time(r.amount)} uur gepland</b>${detail.map(([b, n]) => small(esc(labelOf(b)) + ' · ' + time(n) + ' uur af, ' + time(remain(b)) + ' uur over')).join('')}${r.closed.length ? small(r.closed.length + ' vrije dag(en) overgeslagen · ' + r.closed.slice(0, 6).map(short).join(', ') + (r.closed.length > 6 ? ' …' : '')) : ''}</div>` +
-        (r.excluded.length ? msg('Overgeslagen wegens overlap · ' + r.excluded.map(short).join(', ')) : '') +
+        `<div class="tile"><b>${nWork(r.newItems.length)} · ${time(r.amount)} uur gepland</b>${detail.map(([b, n]) => small(esc(labelOf(b)) + ' · ' + time(n) + ' uur af, ' + time(remain(b)) + ' uur over')).join('')}${r.closed.length ? small(nDays(r.closed.length) + ' zonder werkuren overgeslagen · ' + r.closed.slice(0, 6).map(short).join(', ') + (r.closed.length > 6 ? ' …' : '')) : ''}</div>` +
+        (r.excluded.length
+          ? msg('Je bestaande verlof blijft staan op ' + r.excluded.map(short).join(', '))
+          : '') +
         r.warnings.map((x) => msg(x)).join('');
-      readyAction = () => commit(r.s, 'Betaald verlof bijgewerkt.', r.newItems[0].date);
+      readyAction = () => commit(r.s, 'Je betaald verlof is bijgewerkt.', r.newItems[0].date);
     } catch (e) {
-      target.innerHTML = msg(esc(e.message), 'error');
+      target.innerHTML = msg(esc(safeMessage(e)), 'error');
     }
     $('submit').disabled = !readyAction;
   }
   show(
-    range ? 'Periode plannen' : long(d),
+    range ? 'Meerdere dagen betaald verlof' : long(d),
     html,
     editing ? 'Wijziging opslaan' : 'Verlof plannen',
     () => readyAction?.(),
@@ -3559,7 +4573,8 @@ calEl.addEventListener('keydown', (e) => {
 });
 
 // Alternatieve verlofopties. Een periode en een rooster blijven afzonderlijke gegevens.
-let E,
+let editedEvent = false,
+  E,
   windowMonth,
   selectedDays,
   originId,
@@ -3568,7 +4583,11 @@ let E,
   priorLimit,
   autoEnd = false,
   fromCalendar = false;
-const startPoint = () => (C.map[pin] ? pin : year === CY ? today() : first(year));
+const firstOpen = () =>
+  Object.values(C.map).find((day) => day.d >= (year === CY ? today() : first(year)) && day.free)?.d ||
+  Object.values(C.map).find((day) => day.free)?.d ||
+  first(year);
+const startPoint = () => (C.map[pin] ? pin : firstOpen());
 const typeOptions = Object.fromEntries(Object.keys(ABS).map((k) => [k, kind(k)]));
 function suggestPattern(form) {
   const p = Array(7).fill('work');
@@ -3589,7 +4608,7 @@ function newEvent(type, d) {
         : d,
     form: 'full',
     pattern: suggestPattern('fifth'),
-    event: d,
+    event: fromCalendar ? d : '',
     part: 'full',
     reason: type === 'credit' ? 'child' : 'wedding',
     school: schoolOf(d),
@@ -3599,7 +4618,8 @@ function newEvent(type, d) {
     expected: true,
   };
 }
-function openEvent(id = '', type = 'parent', date = startPoint(), extension = false, fromDay = false) {
+function openEvent(id = '', type = '', date = startPoint(), extension = false, fromDay = false) {
+  editedEvent = false;
   fromCalendar = fromDay;
   const old = S.events.find((x) => x.id === id);
   originId = id;
@@ -3608,14 +4628,14 @@ function openEvent(id = '', type = 'parent', date = startPoint(), extension = fa
   if (extension && old) {
     originId = '';
     E.start = plus(old.end, 1);
-    E.end = through(E.start, 1);
+    E.end = through(E.start, defaultBlock(E));
     E.id = uid();
     E.skip = [];
     E.right = null;
     initialDate = E.start;
   }
   selectedDays = new Set(E.dates || []);
-  windowMonth = (E.dates?.[0] || E.start).slice(0, 7) + '-01';
+  windowMonth = maxd(MIN_DATE, E.dates?.find((d) => d >= MIN_DATE) || E.start).slice(0, 7) + '-01';
   altMode = E.dates
     ? 'dates'
     : E.type === 'unpaid'
@@ -3633,39 +4653,25 @@ function openEvent(id = '', type = 'parent', date = startPoint(), extension = fa
       : extension
         ? 'Verlenging toevoegen'
         : 'Alternatieve verlofopties',
-    (S.events.length && !old
-      ? `<details id="altManage"><summary>Alle periodes beheren (${S.events.length})</summary>${listEvents(true)}</details>`
+    (visibleEvents(S).length && !old
+      ? `<details id="altManage"><summary>Gepland verlof wijzigen of verwijderen (${visibleEvents(S).length})</summary>${listEvents(true)}</details>`
       : '') +
-      (old && !extension
-        ? '<h3>' + titleWithColor(E.type) + '</h3>'
-        : select('altType', 'Verlofregeling', typeOptions, E.type)) +
+      (old ? '<h3>' + titleWithColor(E.type) + '</h3>' : alternativeMenu(E.type)) +
       '<div id="altFields"></div><div id="altPreview" aria-live="polite"></div>',
-    old && !extension ? 'Wijziging opslaan' : 'Periode toevoegen',
+    old && !extension ? 'Wijziging opslaan' : 'Inplannen',
     () => {
-      previewEvent();
-      readyAction?.();
+      if (E.type) {
+        previewEvent();
+        readyAction?.();
+      }
     },
-    '',
+    !E.type ? 'wide' : '',
     extras,
   );
   onInput = (el) => {
-    if (
-      [
-        'altType',
-        'altForm',
-        'altMode',
-        'reason',
-        'school',
-        'multi',
-        'autoMat',
-        'altEvent',
-        'actual',
-        'pre',
-        'start',
-        'end',
-      ].includes(el.id)
-    )
-      return;
+    if (!E.type || el.tagName === 'SELECT' || el.type === 'checkbox') return;
+    if (el.type === 'date' && el.value) return;
+    editedEvent = true;
     previewEvent();
   };
   onChange = altChange;
@@ -3674,46 +4680,57 @@ function openEvent(id = '', type = 'parent', date = startPoint(), extension = fa
 function paintEvent() {
   const focus = document.activeElement?.id,
     t = E.type;
-  let h = '';
+  $('submit').hidden = !t;
+  if (!t) {
+    $('altFields').innerHTML = pickerChoice();
+    $('altPreview').replaceChildren();
+    submitState();
+    dialog.className = 'wide';
+    return;
+  }
+  dialog.className = '';
+  let h = intro(t);
   if (interruption(t)) {
     const forms = { ...FORMS };
     if (t !== 'parent') delete forms.tenth;
     if (t === 'credit') h += select('reason', 'Motief', MOTIVES, E.reason);
     h += grid(
-      select('altForm', 'Opnamevorm', forms, E.form) +
+      select('altForm', 'Hoeveel wil je werken?', forms, E.form) +
         field(
-          'Opgegeven resterend recht (optioneel)',
+          'Nog beschikbaar bij de start (optioneel)',
           `<div class="row" style="flex-wrap:nowrap"><input type="number" id="right" min="0" step="any" placeholder="Onbekend" value="${esc(E.right ?? '')}"><select id="rightUnit" aria-label="Eenheid recht">${opt({ months: 'maanden', weeks: 'weken' }, E.rightUnit || 'months')}</select></div>`,
         ),
     );
     if (E.form !== 'full') {
       h +=
-        '<h3>Terugkerende vrije momenten</h3>' +
-        small('Duid de afwezigheid aan. De andere uren blijven werkuren. VM is voormiddag, NM namiddag.') +
+        '<h3 class="withHelp">Wanneer neem je elke week verlof?' +
+        helpButton('week', 'het weekrooster') +
+        '</h3>' +
+        small('Werk = je gewone uren. Vrij = de hele dag verlof. VM = voormiddag vrij. NM = namiddag vrij.') +
         `<div class="week">${values(7, (i) => select('pattern' + i, days[i].slice(0, 2).toUpperCase(), { work: 'Werk', full: 'Vrij', am: 'VM', pm: 'NM' }, E.pattern[i]))}</div>`;
     }
     if (originId && ['care', 'medical', 'palliative', 'credit'].includes(t))
       h +=
         '<div class="row" style="margin-top:10px">' +
-        btn('extend', ic('plus') + ' Aansluitende verlenging', 'sm', originId) +
+        btn('extend', ic('plus') + ' Verleng vanaf ' + pretty(plus(E.end, 1)), 'sm', originId) +
         '</div>';
   }
   if (t === 'unpaid')
     h += grid(
-      select('altPart', 'Afwezigheid', PART, E.part) +
-        select('altMode', 'Selectie', { range: 'Dag of periode', dates: 'Losse datums' }, altMode),
+      select('altPart', 'Welk deel van de dag?', PART, E.part) +
+        select('altMode', 'Welke dagen?', { range: 'Eén dag of een periode', dates: 'Losse dagen' }, altMode),
     );
   if (t === 'study') {
-    const ys = [...new Set([year - 2, year - 1, year, year + 1, E.school])].sort();
+    const ys = [...new Set([year - 1, year, year + 1, E.school])].filter((y) => y >= MIN_YEAR - 1).sort();
     h += grid(
       select('school', 'Schooljaar', Object.fromEntries(ys.map((y) => [y, schoolName(y)])), E.school) +
         timing(
           'studyLimit',
           'Beginsaldo schooljaar',
           priorLimit == null ? '' : time(priorLimit),
-          'Eén gedeeld saldo over beide kalenderjaren',
+          'Uren voor het hele schooljaar, bv. 40:00',
         ) +
-        timing('studyHours', 'Uren per werkdag', time(E.minutes)) +
+        timing('studyHours', 'Verlof per opleidingsdag', time(E.minutes)) +
         select(
           'offset',
           'Wanneer?',
@@ -3721,64 +4738,93 @@ function paintEvent() {
           E.offset,
         ),
     );
-    h += select('altMode', 'Selectie', { dates: 'Losse datums', range: 'Aaneengesloten periode' }, altMode);
+    h += select(
+      'altMode',
+      'Welke dagen?',
+      { dates: 'Losse dagen', range: 'Aaneengesloten periode' },
+      altMode,
+    );
+    h += `<details id="courseDetails" ${E.courseStart || E.courseEnd ? 'open' : ''}><summary>Opnameperiode berekenen met je attest (optioneel)</summary>${grid(dateField('courseStart', 'Eerste opleidingsdag', E.courseStart) + dateField('courseEnd', 'Laatste opleidingsdag', E.courseEnd))}</details>`;
   }
   if (t === 'birth')
     h += grid(
       dateField('altEvent', 'Geboortedatum', E.event) +
-        select('expected', 'Datum is', { yes: 'Vermoedelijk', no: 'Werkelijk' }, E.expected ? 'yes' : 'no'),
+        select(
+          'expected',
+          'Welke datum gebruik je?',
+          { yes: 'Verwachte geboortedatum', no: 'Werkelijke geboortedatum' },
+          E.expected ? 'yes' : 'no',
+        ),
     );
   if (t === 'short') {
     h += grid(
-      select('reason', 'Gebeurtenis', CASES, E.reason) + dateField('altEvent', 'Gebeurtenisdatum', E.event),
+      select('reason', 'Gebeurtenis', CASES, E.reason) +
+        dateField(
+          'altEvent',
+          ['loss', 'parent', 'live', 'other'].includes(E.reason)
+            ? 'Datum van overlijden'
+            : 'Datum van de gebeurtenis',
+          E.event,
+        ),
     );
     if (['loss', 'parent', 'live', 'other'].includes(E.reason))
       h += dateField('funeral', 'Uitvaartdatum (indien bekend)', E.funeral);
-    h += select('altPart', 'Afwezigheid', PART, E.part || 'full');
+    h += select('altPart', 'Welk deel van de dag?', PART, E.part || 'full');
   }
   if (['adopt', 'foster', 'fosterCare'].includes(t))
     h += dateField(
       'altEvent',
-      t === 'fosterCare' ? 'Datum van de verplichting' : 'Inschrijving in het gezin',
+      t === 'fosterCare' ? 'Datum van de verplichte afspraak' : 'Datum van inschrijving in je gezin',
       E.event,
     );
   if (t === 'maternal') {
     h += grid(
-      dateField('altEvent', 'Vermoedelijke bevallingsdatum', E.event) +
+      dateField('altEvent', 'Verwachte bevallingsdatum', E.event) +
         dateField('actual', 'Werkelijke datum (optioneel)', E.actual || ''),
     );
     h +=
-      check('multi', 'Meerling', E.multiple) +
+      check('multi', 'Ik verwacht een meerling', E.multiple) +
       select(
         'pre',
-        'Facultatieve weken vóór de verplichte week',
+        'Hoeveel extra weken wil je vóór de verplichte week opnemen?',
         Object.fromEntries(
           Array.from({ length: E.multiple ? 8 : 6 }, (_, n) => [
             n,
-            n + ' vóór · ' + ((E.multiple ? 7 : 5) - n) + ' na',
+            countText(n, 'week', 'weken') +
+              ' vóór · ' +
+              countText((E.multiple ? 7 : 5) - n, 'week', 'weken') +
+              ' na',
           ]),
         ),
         E.pre,
       );
-    h += check('autoMat', 'Indicatieve periode automatisch berekenen', !E.manual);
+    h += check('autoMat', 'Bereken mijn rustperiode automatisch', !E.manual);
     if (!E.manual && valid(E.event)) {
       const m = maternity(E);
-      E.start = m.start;
+      E.start = E.start < MIN_DATE && originId ? m.start : maxd(m.start, MIN_DATE);
       E.end = m.end;
     }
   }
   if (altMode === 'dates') {
-    h += `<h3>Afwezigheidsdagen</h3><div id="picker"></div>`;
+    h += `<div id="selectionHelp" aria-live="polite"></div><div id="picker"></div>`;
   } else {
-    h += grid(dateField('start', 'Van', E.start) + dateField('end', 'Tot en met', E.end));
+    const blank = t === 'maternal' && !E.manual && !E.event;
+    h +=
+      grid(
+        dateField('start', 'Eerste verlofdag', blank ? '' : E.start) +
+          dateField('end', 'Laatste verlofdag (inbegrepen)', blank ? '' : E.end),
+      ) + '<div id="periodHelp"></div>';
+    if (t === 'study') h += '<div id="selectionHelp"></div>';
     if (t === 'unpaid' || t === 'study') h += small('Voor één dag kies je twee keer dezelfde datum.');
   }
-  h += `<div id="skipBox">${check('skip', 'Sla conflicterende datums over', !!E.skip?.length)}</div>`;
+  h += `<div id="skipBox">${check('skip', 'Sla deze dagen over en behoud de bestaande planning', !!E.skip?.length)}</div>`;
   $('altFields').innerHTML = h;
   if (t === 'maternal' && !E.manual) {
     $('start').disabled = true;
     $('end').disabled = true;
   }
+  if (originId && S.events.find((x) => x.id === originId)?.start < MIN_DATE && $('start'))
+    $('start').disabled = true;
   drawPicker();
   previewEvent();
   if (focus && $(focus) && $('altFields').contains($(focus))) $(focus).focus({ preventScroll: true });
@@ -3801,6 +4847,8 @@ function eventFields() {
     e.school = +v('school');
     e.minutes = parseTime(v('studyHours'));
     e.offset = v('offset');
+    e.courseStart = v('courseStart');
+    e.courseEnd = v('courseEnd');
   }
   if (t === 'maternal') {
     e.actual = v('actual');
@@ -3822,6 +4870,7 @@ function valuesPattern() {
 function altChange(el) {
   const k = el.id;
   if (k === 'pickM' || k === 'pickY') {
+    dirty = editedEvent;
     windowMonth = iso(+v('pickY'), +v('pickM'), 1);
     drawPicker();
     $(k).focus({ preventScroll: true });
@@ -3829,28 +4878,35 @@ function altChange(el) {
   }
   if (k === 'altType') {
     if (originId) return;
+    if (
+      E.type &&
+      editedEvent &&
+      !confirm('Een andere verlofvorm kiezen? Je verliest de wijzigingen in dit formulier.')
+    ) {
+      $('altType').value = E.type;
+      return;
+    }
     E = newEvent(v('altType'), initialDate);
     autoEnd = true;
+    editedEvent = false;
+    dirty = false;
     altMode = ['birth', 'short', 'study', 'fosterCare'].includes(E.type) ? 'dates' : 'range';
     selectedDays.clear();
     if (fromCalendar && altMode === 'dates' && initialDate === pin && C.map[pin]?.m) selectedDays.add(pin);
     windowMonth = initialDate.slice(0, 7) + '-01';
     priorLimit = S.schools[E.school];
     paintEvent();
+    $('content').scrollTop = 0;
+    $('altType').focus({ preventScroll: true });
     return;
   }
+  if (!E.type) return;
+  editedEvent = true;
   const prev = E;
   E = { ...E, ...eventFields() };
   if (k === 'altForm') {
     E.pattern = suggestPattern(E.form);
-    if (autoEnd) {
-      let n = 1;
-      if (E.type === 'parent') n = blocks[E.form];
-      if (E.type === 'credit')
-        n = ['pall', 'family', 'minor'].includes(E.reason) ? 1 : E.form === 'fifth' ? 6 : 3;
-      if (E.type === 'care' && E.form !== 'full') n = 2;
-      E.end = through(E.start, n);
-    }
+    if (autoEnd && valid(E.start)) E.end = through(E.start, defaultBlock(E));
     paintEvent();
     return;
   }
@@ -3882,14 +4938,19 @@ function altChange(el) {
     return;
   }
   if (k === 'reason' && E.type === 'credit' && autoEnd && valid(E.start)) {
-    E.end = through(E.start, ['pall', 'family', 'minor'].includes(E.reason) ? 1 : E.form === 'fifth' ? 6 : 3);
+    E.end = through(E.start, defaultBlock(E));
     $('end').value = E.end;
   }
-  if (k === 'altEvent' && valid(E.event)) {
-    windowMonth = E.event.slice(0, 7) + '-01';
+  if ((k === 'altEvent' && valid(E.event)) || (k === 'courseStart' && valid(E.courseStart))) {
+    const ref = k === 'altEvent' ? E.event : E.courseStart;
+    if (!validYear(yr(ref))) {
+      previewEvent();
+      return;
+    }
+    windowMonth = maxd(MIN_DATE, ref.slice(0, 7) + '-01');
     drawPicker();
     if (autoEnd && ['adopt', 'foster'].includes(E.type)) {
-      E.start = E.event;
+      E.start = maxd(MIN_DATE, E.event);
       E.end = plus(E.start, 41);
       $('start').value = E.start;
       $('end').value = E.end;
@@ -3907,10 +4968,15 @@ function altChange(el) {
     $('end').value = E.end;
   }
   if (k === 'end') autoEnd = false;
+  if (altMode === 'dates' && !['pickM', 'pickY'].includes(k)) drawPicker();
   previewEvent();
 }
 function drawPicker() {
   if (!$('picker')) return;
+  const event = eventFields(),
+    w = employmentDates(event),
+    bound = windowText(w);
+  windowMonth = maxd(MIN_DATE, windowMonth);
   const y = yr(windowMonth),
     m = +windowMonth.slice(5, 7),
     c = y === year ? C : calculate(S, y);
@@ -3921,38 +4987,121 @@ function drawPicker() {
       day = c.map[date],
       selected = selectedDays.has(date),
       used = day.items.some((i) => i.id !== originId);
-    body += `<button type="button" class="miniDay ${day.h ? 'hol' : day.m ? '' : 'off'} ${selected ? 'chosen' : ''} ${used ? 'taken' : ''}" data-a="pick" data-v="${date}" aria-label="${esc(long(date) + ' ' + summary(day, c))}" title="${esc(summary(day, c))}" aria-pressed="${selected}" ${!day.m && !selected ? 'disabled' : ''}>${d}</button>`;
+    const mark = bound && day.m ? (withinRule(date, w) ? 'allowed' : 'outside') : '';
+    const label =
+      long(date) +
+      ' · ' +
+      summary(day, c) +
+      (mark === 'outside' ? ' · buiten de gebruikelijke periode' : mark ? ' · binnen de periode' : '');
+    body += `<button type="button" class="miniDay ${day.h ? 'hol' : day.m ? '' : 'off'} ${selected ? 'chosen' : ''} ${used ? 'taken' : ''} ${mark}" data-a="pick" data-v="${date}" aria-label="${esc(label)}" title="${esc(label)}" aria-pressed="${selected}" ${!day.m && !selected ? 'disabled' : ''}>${d}</button>`;
   }
-  const years = new Set([year, y, ...Array.from({ length: 9 }, (_, i) => y + i - 4).filter(validYear)]);
+  const years = new Set([
+    year,
+    y,
+    MIN_YEAR,
+    ...Array.from({ length: 9 }, (_, i) => y + i - 4).filter(planYear),
+  ]);
   const nav = `<select id="pickM" aria-label="Maand">${opt(Object.fromEntries(months.map((n, i) => [i + 1, n])), m)}</select><select id="pickY" aria-label="Jaar van afwezigheid">${opt(Object.fromEntries([...years].map((yy) => [yy, yy])), y)}</select>`;
+  const chosen = [...selectedDays].filter((d) => d >= MIN_DATE).sort();
   $('picker').innerHTML =
-    `<div class="pickerNav">${btn('prevMonth', ic('prev'), 'sm', '', 'Vorige maand')}${nav}${btn('nextMonth', ic('next'), 'sm', '', 'Volgende maand')}</div><div class="mini">${body}</div><div class="split"><span class="sub">${selectedDays.size} gekozen · streepje = al ingepland</span>${btn('clearDates', 'Wis selectie', 'sm plain')}</div><div class="row">${[
-      ...selectedDays,
-    ]
-      .sort()
-      .map((d) => btn('pick', pretty(d) + ' ×', 'sm', d, 'Verwijder ' + pretty(d)))
-      .join('')}</div>`;
+    `<h3>Kies je verlofdagen</h3><div class="pickerNav">${btn('prevMonth', ic('prev'), 'sm', '', 'Vorige maand')}${nav}${btn('nextMonth', ic('next'), 'sm', '', 'Volgende maand')}</div><div class="mini">${body}</div>
+ ${bound ? '<div class="guideKey"><span><i class="swatch ok"></i>Binnen de periode</span><span><i class="swatch checkDate"></i>Buiten de periode</span></div>' : ''}
+ <div class="split"><span class="sub">${nDays(chosen.length)} gekozen${body.includes(' taken ') ? ' · Streepje = al verlof gepland' : ''}</span>${chosen.length ? btn('clearDates', 'Wis selectie', 'sm plain') : ''}</div><div class="row">${chosen.map((d) => btn('pick', pretty(d) + ' ×', 'sm', d, 'Verwijder ' + pretty(d))).join('')}</div>`;
+  $('picker').querySelector('[data-a=prevMonth]').disabled = windowMonth <= MIN_DATE;
+  $('picker').querySelector('[data-a=nextMonth]').disabled = windowMonth >= '2198-12-01';
+}
+function needRef(e) {
+  const labels = {
+    maternal: 'de verwachte bevallingsdatum',
+    birth: 'de verwachte of werkelijke geboortedatum',
+    adopt: 'de inschrijvingsdatum van het kind',
+    foster: 'de inschrijvingsdatum van het kind',
+    fosterCare: 'de datum van je verplichte afspraak',
+  };
+  if (labels[e.type] && (!valid(e.event) || !validYear(yr(e.event))))
+    return 'Vul ' + labels[e.type] + ' in om de periode te berekenen.';
+  return '';
+}
+function validatePreview(e) {
+  const missing = needRef(e);
+  if (missing) fail(missing);
+  if (e.funeral && e.event && e.funeral < e.event)
+    fail('De uitvaart ligt vóór het overlijden. Controleer de twee datums.');
+  if (e.courseStart || e.courseEnd) {
+    guard(
+      valid(e.courseStart) && valid(e.courseEnd),
+      'Vul beide opleidingsdatums op je attest in of maak ze allebei leeg.',
+    );
+    guard(
+      e.courseStart <= e.courseEnd,
+      'De opleiding eindigt vóór ze begint. Kies een laatste opleidingsdag vanaf ' +
+        pretty(e.courseStart) +
+        '.',
+    );
+  }
+  if (altMode === 'range') {
+    guard(
+      valid(v('start')) && valid(v('end')),
+      'Vul de eerste en laatste verlofdag in. Voor één dag gebruik je twee keer dezelfde datum.',
+    );
+    guard(
+      e.start >= MIN_DATE || S.events.some((x) => x.id === originId && x.start === e.start),
+      'Je kunt verlof plannen vanaf 1 januari 2027. Kies een latere startdatum.',
+    );
+    guard(
+      e.end >= MIN_DATE,
+      'Deze periode eindigt vóór 2027. Controleer de datum. Je kunt plannen vanaf 1 januari 2027.',
+    );
+    guard(
+      e.start <= e.end,
+      'De laatste verlofdag ligt vóór de eerste. Kies ' + pretty(e.start) + ' of een latere einddatum.',
+    );
+  }
 }
 function previewEvent() {
   const target = $('altPreview');
   readyAction = null;
-  $('submit').disabled = true;
-  let e = eventFields(),
+  submitState();
+  target.innerHTML = '';
+  $('skipBox').hidden = true;
+  const e = eventFields(),
     s = clone(S),
-    expl = '';
+    w = employmentDates(e),
+    windowLabel = windowText(w);
+  const required = needRef(e);
+  if ($('picker')) $('picker').hidden = !!required;
+  if ($('periodHelp')) $('periodHelp').innerHTML = required ? '' : explainPeriod(e);
+  if ($('selectionHelp')) {
+    const cap = w?.cap && e.type !== 'birth' ? ' · maximaal ' + nDays(w.cap) : '';
+    const title = windowLabel
+      ? 'Gebruikelijke periode · ' + windowLabel + (cap || '')
+      : w?.cap
+        ? 'Maximaal ' + nDays(w.cap)
+        : '';
+    $('selectionHelp').innerHTML =
+      `${title ? '<b>' + esc(title) + '</b>' : ''}${w?.hint ? small(esc(w.hint)) : ''}`;
+  }
   try {
     delete e.skip;
+    validatePreview(e);
     if (e.type === 'study') {
       const t = v('studyLimit').trim();
       if (t) {
         const n = parseTime(t, false);
-        guard(int(n), 'Vul het schooljaarsaldo in als H:MM.');
+        guard(int(n), 'Vul je opleidingssaldo in uren en minuten in, bijvoorbeeld 30:00 voor 30 uur.');
         s.schools[e.school] = n;
-      } else if (s.schools[e.school] != null) fail('Vul het gezamenlijke beginsaldo van dit schooljaar in.');
+      } else if (s.schools[e.school] != null)
+        fail(
+          'Vul het beginsaldo voor ' +
+            schoolName(e.school) +
+            ' opnieuw in. Alle opleidingsdagen van dat schooljaar delen dit saldo.',
+        );
     }
     const empty = e.dates && !e.dates.length;
-    if (empty) delete e.dates;
-    if (altMode === 'range') guard(v('start') && v('end'), 'Vul beide datums in.');
+    if (empty) {
+      delete e.dates;
+      e.start = e.end = maxd(MIN_DATE, initialDate);
+    }
     checkEvent(e);
     if (empty) e.dates = [];
     s.events = s.events.filter((x) => x.id !== originId);
@@ -3977,45 +5126,85 @@ function previewEvent() {
     const ct = eventTotals(s, all),
       result = ct.ev[e.id],
       a = advice(e, s, ct);
-    const hint = a.info.map((x) => small(esc(x))).join('') + small(source(e.type));
+    const hint = a.info.map((x) => small(esc(x))).join('');
     const splitYears =
       yr(e.start) !== yr(e.end)
-        ? small(
-            'Deze periode verschijnt in elk betrokken jaar van dit scenario. Controleer het rooster per jaar. Zolang je geen rooster instelt, geldt het standaardrooster van je profiel.',
-          )
+        ? small('Dit verlof loopt over de jaargrens. Controleer je werkrooster voor beide jaren.')
         : '';
-    expl =
-      `<div class="tile"><b>${result.n} werkdag(en) · ${time(result.min)} uur afwezig</b>${hint}${splitYears}</div>` +
-      a.warnings.map((x) => msg(esc(x))).join('') +
-      (e.skip?.length ? msg('Overgeslagen datums · ' + e.skip.map(pretty).join(', ')) : '');
+    const skipText = e.skip?.length
+      ? msg('Je behoudt de oorspronkelijke planning op ' + e.skip.map(pretty).join(', ') + '.')
+      : '';
+    const warnings = a.warnings.map((x) => msg(esc(x)));
     if (empty) {
-      target.innerHTML = expl + small('Kies minstens één werkdag.');
+      target.innerHTML = hint + warnings.join('');
+      const reminder =
+        w?.r && w.r < MIN_DATE
+          ? 'De gebruikelijke periode eindigt op ' +
+            pretty(w.r) +
+            '. Je kunt pas vanaf 1 januari 2027 plannen. Controleer de ingevulde datum.'
+          : e.type === 'birth'
+            ? 'Kies je verlofdagen tussen ' + pretty(w.l) + ' en ' + pretty(w.r) + ' (inbegrepen).'
+            : e.type === 'short' && !e.event
+              ? 'Vul eerst de datum van de gebeurtenis in. Kies daarna je verlofdagen.'
+              : 'Kies minstens één werkdag in de kalender.';
+      submitState(reminder, false);
+      $('submit').disabled = true;
       return;
     }
     if (issues.length) {
-      const conflicts = issues.map((i) =>
-        i.paid
-          ? {
-              ...i,
-              text: kind(e.type) + ' overlapt met betaald verlof. Wijzig het dagdeel of sla de datum over.',
-            }
-          : i,
+      const conflicts = issues.map((i) => {
+        if (!i.paid && !i.other) return i;
+        const existing = i.paid ? 'betaald verlof' : kind(s.events.find((x) => x.id === i.other).type);
+        const solution =
+          altMode === 'dates'
+            ? 'Haal deze dag uit je selectie of wijzig het bestaande verlof.'
+            : 'Wijzig de datums of vink aan dat je deze dag wilt overslaan.';
+        return { ...i, text: kind(e.type) + ' overlapt met ' + existing + '. ' + solution };
+      });
+      const detail = describeIssues(conflicts);
+      target.innerHTML = issues.length > 1 ? msg(esc(detail), 'error') : '';
+      submitState(
+        issues.length === 1
+          ? detail
+          : pretty(issues[0].d) +
+              ' en ' +
+              nDays(issues.length - 1) +
+              ' extra · Wijzig je keuze of vink aan dat je deze dagen wilt overslaan.',
       );
-      target.innerHTML = expl + msg(esc(describeIssues(conflicts)), 'error');
       return;
     }
-    guard(
-      result.n > 0,
-      'De selectie bevat geen passende werkuren. Kies een andere datum of een ander dagdeel.',
-    );
-    target.innerHTML = expl;
+    const hasWork = Object.values(all).some((c) => c.byEvent[e.id]?.dates.some((d) => d >= MIN_DATE));
+    if (!hasWork) {
+      const error = e.skip?.length
+        ? 'Alle gekozen werkdagen vallen weg. Kies andere dagen of wijzig eerst het bestaande verlof.'
+        : e.pattern && e.form !== 'full'
+          ? 'Je rooster bevat op de gekozen momenten geen werkuren. Kies een andere weekdag of een langere periode.'
+          : 'In deze periode hoef je niet te werken. Kies een werkdag buiten de feestdagen en je vaste vrije dagen.';
+      submitState(error);
+      target.innerHTML = hint + warnings.join('') + skipText;
+      return;
+    }
     const display =
       all[year]?.byEvent[e.id]?.dates?.[0] ||
-      Object.values(all).flatMap((c) => c.byEvent[e.id]?.dates || [])[0];
+      Object.values(all)
+        .flatMap((c) => c.byEvent[e.id]?.dates || [])
+        .find((d) => d >= MIN_DATE);
+    const total = nWork(result.n) + ' · ' + time(result.min) + ' uur verlof';
+    const details = (warnings.length ? '<b>' + total + '</b>' : '') + hint + splitYears;
+    target.innerHTML =
+      (details ? '<div class="tile">' + details + '</div>' : '') + warnings.slice(1).join('') + skipText;
+    const summary =
+      e.type === 'birth'
+        ? ' · ' + nDays(Math.max(0, allowance(e.event) - (ct.birth[e.event] || 0))) + ' over'
+        : '';
     readyAction = () => commit(s, kind(e.type) + ' ingepland.', display);
-    $('submit').disabled = false;
+    submitState(a.warnings.length ? 'Let op · ' + a.warnings[0] : total + summary, false);
+    $('formNote').classList.toggle('caution', !!a.warnings.length);
   } catch (err) {
-    target.innerHTML = expl + msg(esc(err.message), 'error');
+    const note = safeMessage(err);
+    submitState(note, !required || !!originId);
+    $('submit').disabled = true;
+    if ($('altEvent') && required) $('altEvent').setAttribute('aria-describedby', 'formNote');
   }
 }
 
@@ -4057,12 +5246,15 @@ function nameDialog(action) {
     'Opslaan',
     () => {
       let n = v('scName').trim();
-      guard(n && n.length <= 60, 'Vul een scenarionaam in.');
+      guard(
+        n && n.length <= 60,
+        'Geef dit scenario een naam van maximaal 60 tekens, bijvoorbeeld Vrij op vrijdag.',
+      );
       guard(
         !book.scenarios.some(
           (x) => x.name.toLowerCase() === n.toLowerCase() && (action !== 'rename' || x.id !== S.id),
         ),
-        'Deze naam bestaat al.',
+        'Die naam is al in gebruik. Kies een andere naam om beide scenario’s uit elkaar te houden.',
       );
       if (action === 'rename') {
         const s = clone(S);
@@ -4204,9 +5396,9 @@ function fileMenu() {
   show(
     'Bewaren en exporteren',
     `<div class="list">
- ${btn('csv', ic('file') + ' CSV voor ' + year + ' · actief scenario')}
+ ${btn('csv', ic('file') + ' Planning voor Excel (CSV) · ' + year + ' · actief scenario')}
  ${btn('backup', ic('layers') + ' Back-up van alle scenario’s · ' + pc)}
- ${btn('restore', ic('arrow') + ' Scenario’s importeren uit back-up')}
+ ${btn('restore', ic('arrow') + ' Back-up openen en scenario’s toevoegen')}
  </div>${small('Je planning blijft in dit browserprofiel op deze locatie. Een ander adres, een nieuwe bestandsnaam of een andere browser kan een aparte opslag gebruiken. Een back-up bevat alle verlofgegevens van dit profiel. Bewaar die privé.')}
  <hr><h3>Actief scenario</h3>${small(esc(S.name) + ' · ' + pc + ' · ' + year)}
  <div class="row">${btn('reset', 'Jaar wissen', 'danger')}${btn('about', 'Uitleg &amp; bronnen', 'plain')}</div>`,
@@ -4219,11 +5411,18 @@ $('import').addEventListener('change', async () => {
   const file = $('import').files[0];
   if (!file) return;
   try {
-    guard(file.size < 6000000, 'Het bestand is te groot.');
+    guard(
+      file.size < 6000000,
+      'Het bestand is groter dan 6 MB. Kies een kleinere back-up van de verlofkalender.',
+    );
     const result = JSON.parse(await file.text());
     guard(
       result.format === 'verlof-3' && result.book?.version === 3 && result.pc === pc,
-      'Open eerst het juiste PC-profiel en kies een back-up van deze versie.',
+      own(PC, result.pc) && result.pc !== pc
+        ? 'Deze back-up hoort bij ' +
+            result.pc +
+            '. Kies bovenaan dat paritair comité en importeer het bestand opnieuw.'
+        : 'Kies een JSON-back-up die je via Exporteren in deze kalender hebt gemaakt. Een CSV is alleen een overzicht.',
     );
     const items = result.book?.scenarios;
     guard(Array.isArray(items) && items.length && items.length <= 100);
@@ -4235,7 +5434,9 @@ $('import').addEventListener('change', async () => {
       'Back-up toevoegen',
       small('Nieuwe kopieën in ' + pc + '. Je bestaande scenario’s blijven behouden.') +
         '<div class="tile">' +
-        items.map((s) => esc(s.name) + ' · ' + (involved(s).join(', ') || 'leeg')).join('<br>') +
+        items
+          .map((s) => esc(s.name) + ' · ' + (visibleYears(s).join(', ') || 'geen planning vanaf ' + MIN_YEAR))
+          .join('<br>') +
         '</div>',
       'Toevoegen',
       () => {
@@ -4247,37 +5448,58 @@ $('import').addEventListener('change', async () => {
           book.scenarios.push(s);
           if (selected) id = s.id;
         }
-        if (validYear(result.year)) year = +result.year;
+        year = planYear(result.year) ? +result.year : DEFAULT_YEAR;
         switchScenario(id || items[0].id);
       },
     );
   } catch (e) {
-    problem('Import mislukt. ' + e.message);
+    problem(
+      'Import mislukt. ' +
+        (e instanceof SyntaxError
+          ? 'Dit is geen leesbare JSON-back-up. Kies een bestand dat je via Exporteren hebt bewaard.'
+          : e.name === 'Error'
+            ? e.message
+            : 'De gegevens zijn onvolledig. Kies een andere back-up.') +
+        ' Je bestaande planning is behouden.',
+    );
   }
 });
 function about() {
   show(
-    'Over deze simulator',
-    `<h3>Je eerste planning</h3>
- <p>Kies je paritair comité en jaar. Stel de beginsaldi en je weekrooster in. Klik op een datum voor de verdeling per teller. Gebruik de knoppen Hele dag, VM of NM om snel te plannen. VM staat voor voormiddag en NM voor namiddag. Met de rechtermuisknop kies je een voormiddag. Via Beheer maak of dupliceer je scenario’s. Met de pijlen verplaats je de selectie, met Enter open je een dag.</p>
- <h3>Wat wordt berekend?</h3>
- <p>Alle berekeningen gebruiken minuten. Bij een oneven aantal minuten krijgt de voormiddag de extra minuut. Een standaarddag zet een ingevoerd aantal dagen om naar uren. De werkelijke dagprijs komt uit je rooster. Een volledige onderbreking kost geen gewone verlofuren. Het startsaldo voor een schooljaar geldt ook in het volgende kalenderjaar van hetzelfde scenario.</p>
- <h3>Overdracht en vervanging</h3>
- <p>Voeg alleen een geldig, bevestigd saldo toe. Gewone wettelijke vakantie, wettelijke uitzonderingen, ADV en extralegaal verlof volgen verschillende regels. Noteer zo nodig de voorwaarden bij het saldo. De app veronderstelt geen vast aantal overdraagbare dagen of vaste vervaldatum. Er is geen automatische overdracht tussen jaren. Zet dezelfde uren niet in twee tellers. Vaste vervangingsdagen zijn vrij. Betaalde uren worden in boekingsvolgorde vastgelegd. Latere wijzigingen herschikken bestaande boekingen alleen na je bevestiging.</p>
- <h3>Privacy en herstel</h3>
- <p>Geen account of server nodig. De app verstuurt geen planningsgegevens. Mensen met toegang tot dit browserprofiel kunnen de planning lezen. Vermijd namen en medische details. Maak een back-up vóór je van browser of locatie verandert. De oude opslag blijft na de eerste omzetting apart bewaard.</p>
- <h3>Informatieve regels · december 2026</h3>
+    'Zo plan je je verlof',
+    `<h3>Waar begin ik?</h3>
+ <ol><li>Kies je paritair comité en het jaar. Het nummer van je comité staat op je loonfiche. Je kunt plannen vanaf 2027.</li>
+ <li>Open <b>Tellers instellen</b> of <b>Bewerk tellers</b>. Vul per soort verlof het beginsaldo in. Controleer je werkrooster en de afspraken over feestdagen.</li>
+ <li>Klik op een werkdag om je verlof te plannen. Je ziet vóór het opslaan welke uren van welke teller gaan. Met <b>Periode</b> kies je meerdere dagen tegelijk.</li></ol>
+ <p>Ga met je muis over een <b>i</b> of tik erop voor meer uitleg. Met de tabtoets bereik je de knop ook. Druk op Escape om de uitleg te sluiten.</p>
+ <h3>Hoe boek ik sneller?</h3>
+ <p>Kies <b>Hele dag</b>, <b>VM</b> (voormiddag) of <b>NM</b> (namiddag). Klik daarna op de gewenste werkdagen. Kies <b>Details</b> om weer eerst de uren te bekijken. Met de pijltjestoetsen ga je naar een andere dag en met Enter open je die dag.</p>
+ <h3>Ik wil tijdelijk minder werken of heb een bijzondere reden</h3>
+ <p>Open <b>Alternatieve verlofopties</b> en kies je situatie. Je ziet wanneer je het verlof kunt gebruiken en wat je moet invullen. Een oranje melding wijst op een voorwaarde om te controleren. Bij een rode melding moet je eerst iets aanpassen.</p>
+ <p>Wil je twee plannen vergelijken? Open <b>Beheer</b>, dupliceer je scenario en pas de kopie aan. Klik daarna op <b>Vergelijk</b>.</p>
+ <h3>Hoe telt de kalender mijn uren?</h3>
+ <p>Het rooster bepaalt hoeveel uur een verlofdag kost. Bij een halve dag krijgt de voormiddag de eventuele extra minuut. De standaarddag dient om uren en dagen om te rekenen. Opleidingsverlof heeft een eigen saldo per schooljaar.</p>
+ <p>Voeg overgedragen uren zelf toe bij <b>Bewerk tellers</b>. Gebruik voor elk saldo de vervaldatum die HR bevestigt. Je mag de uren nog op die dag opnemen. Een vaste vervangingsdag is al vrij. Laat die uren weg uit de tellers.</p>
+ <h3>Hoe bewaar ik mijn planning?</h3>
+ <p>Je planning blijft in dit browserprofiel. Iedereen met toegang tot dit profiel kan ze lezen. Vermijd namen en medische details. Maak via <b>Exporteren</b> een back-up per paritair comité voordat je van bestand, toestel of browser verandert.</p>
+ <h3>Voorwaarden en officiële bronnen</h3>
  <p>Deze simulator kent je individuele rechten, eerdere aanvragen en interne afspraken niet. Controleer je planning met HR. Bronlinks openen buiten deze toepassing.</p>
  <div class="list">${Object.keys(LINKS)
    .map((t) =>
      source(
        t,
        ABS[t]?.[0] ||
-         { holidays: 'Feestdagen', regional: 'Gemeenschapsdag PC 306', paid: 'Wettelijke halve dagen' }[t],
+         {
+           notice: 'Aanvragen van thematisch verlof',
+           studyRights: 'Voorwaarden voor Vlaams opleidingsverlof',
+           holidays: 'Feestdagen',
+           regional: 'Gemeenschapsdag PC 306',
+           paid: 'Wettelijke halve dagen',
+         }[t],
      ),
    )
    .join('')}</div>
- ${small('Verlofkalender · versie 3.0 · Gemaakt door PAlex')}`,
+ ${small('Verlofkalender · versie 3.1 · Gemaakt door PAlex')}`,
   );
 }
 function handle(a, x, b) {
@@ -4355,11 +5577,23 @@ function handle(a, x, b) {
       commit(s, 'Uren teruggezet op de oorspronkelijke teller.', pin);
       break;
     }
+    case 'selectType':
+      $('altType').value = x;
+      altChange($('altType'));
+      break;
+    case 'suggestEnd':
+      if ($('end') && valid(x)) {
+        $('end').value = x;
+        dirty = true;
+        altChange($('end'));
+        $('end').focus();
+      }
+      break;
     case 'alt':
-      openEvent('', 'parent', year === CY ? today() : first(year));
+      openEvent('', '', year === CY ? today() : first(year));
       break;
     case 'dayAlt':
-      if (canLeave()) openEvent('', 'unpaid', x, false, true);
+      if (canLeave()) openEvent('', '', x, false, true);
       break;
     case 'event':
       if (canLeave()) openEvent(x);
@@ -4368,6 +5602,8 @@ function handle(a, x, b) {
       if (canLeave()) openEvent(x, '', startPoint(), true);
       break;
     case 'pick': {
+      if (!valid(x) || x < MIN_DATE) return;
+      editedEvent = true;
       if (selectedDays.has(x)) selectedDays.delete(x);
       else selectedDays.add(x);
       dirty = true;
@@ -4381,7 +5617,7 @@ function handle(a, x, b) {
     case 'prevMonth':
     case 'nextMonth': {
       const n = shiftMonth(windowMonth, a === 'prevMonth' ? -1 : 1);
-      if (validYear(yr(n))) windowMonth = n;
+      if (planYear(yr(n))) windowMonth = n;
       drawPicker();
       $('picker')
         .querySelector('[data-a=' + a + ']')
@@ -4389,8 +5625,9 @@ function handle(a, x, b) {
       break;
     }
     case 'clearDates':
-      selectedDays.clear();
+      selectedDays = new Set([...selectedDays].filter((d) => d < MIN_DATE));
       dirty = true;
+      editedEvent = true;
       drawPicker();
       previewEvent();
       break;
@@ -4424,7 +5661,9 @@ function handle(a, x, b) {
       break;
     case 'deleteScenario': {
       if (book.scenarios.length === 1) {
-        problem('Maak eerst een ander scenario aan of wis dit jaar via Exporteren.');
+        problem(
+          'Dit is je enige scenario. Maak eerst een nieuw scenario aan. Wil je alleen het gekozen jaar leegmaken? Kies Exporteren en dan Jaar wissen.',
+        );
         break;
       }
       if (
@@ -4489,7 +5728,9 @@ function handle(a, x, b) {
           e.start <= last(year) && e.end >= first(year) && (!inYear(e.start, year) || !inYear(e.end, year)),
       );
       if (cross) {
-        problem('Pas eerst de periodes aan die over de jaargrens lopen. Zo blijven andere jaren intact.');
+        problem(
+          'Je kunt dit jaar niet wissen omdat verlof over de jaargrens loopt. Pas de datums eerst aan bij Alternatieve verlofopties. Zo behoud je je andere jaren.',
+        );
         break;
       }
       if (
@@ -4519,15 +5760,15 @@ document.addEventListener('click', (ev) => {
     problem();
     handle(b.dataset.a, b.dataset.v, b);
   } catch (err) {
-    if (dialog.open) problem(err.message);
-    else toast(err.message);
+    if (dialog.open) problem(safeMessage(err));
+    else toast(safeMessage(err));
   }
 });
 $('pc').onchange = () => {
   changeProfileNext(v('pc'));
 };
 $('year').onchange = () => {
-  year = +v('year');
+  year = planYear(v('year')) ? +v('year') : DEFAULT_YEAR;
   mode = 'view';
   pin = '';
   active();
